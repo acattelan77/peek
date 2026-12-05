@@ -17,6 +17,17 @@ file grows past about 300 lines, move the oldest minor versions there.
   commits' authors and messages. `AGENTS.md` and the pull-request template say
   how to comply.
 
+## 1.16.7 - 2026-12-05
+
+### Fixed
+
+- PEEK-287: the privacy manifest declares required reason `C617.1` for file
+  timestamps. Peek reads the creation date of its own diagnostics files to
+  delete them after 30 days, which `3B52.1` (files the user picked) does not
+  cover; App Store Connect flags undeclared reasons at upload.
+  `scripts/check-app-bundle.sh` now fails when `CA92.1`, `3B52.1` or `C617.1`
+  is missing.
+
 ## 1.16.6 - 2026-11-26
 
 ### Fixed

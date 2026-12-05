@@ -21,7 +21,7 @@ range.
 
 ## Current state
 
-Last updated 2026-11-28, with `main` at 1.16.6 (last full review 2026-11-25).
+Last updated 2026-12-05, with `main` at 1.16.7 (last full review 2026-11-25).
 
 The app is feature-complete for its first public release: phases 1 to 4 of the
 Peek 2.0 plan, the Peek 2.0 mockup alignment, App Store packaging and the
@@ -68,7 +68,7 @@ last step and is the owner's.
 
 ## Shipped, awaiting checks on a Mac
 
-All merged to `main` between 1.6.0 and 1.16.6. Checks in `docs/MAC_CHECKS.md`.
+All merged to `main` between 1.6.0 and 1.16.7. Checks in `docs/MAC_CHECKS.md`.
 
 **Design**
 
@@ -127,7 +127,7 @@ All merged to `main` between 1.6.0 and 1.16.6. Checks in `docs/MAC_CHECKS.md`.
 * **PEEK-264 — Shipped:** context older than 36 hours hides the day block and is
   dated on the meeting page.
 
-**Pre-release robustness (1.13.1 to 1.16.6)**
+**Pre-release robustness (1.13.1 to 1.16.7)**
 
 * **PEEK-275 — Shipped (1.13.1):** local diagnostics without meeting content,
   MetricKit, "Export diagnostics" (ADR 0006).
@@ -157,6 +157,10 @@ All merged to `main` between 1.6.0 and 1.16.6. Checks in `docs/MAC_CHECKS.md`.
 * **PEEK-286 — Shipped (1.16.6):** reminder scheduling passes no longer overlap,
   which caused a false "Some reminders could not be scheduled"; real failures
   are logged with the system error code.
+* **PEEK-287 — Shipped (1.16.7):** the privacy manifest declares file-timestamp
+  reason `C617.1` for Peek's own diagnostics files, and the bundle check
+  requires every declared reason. Confirmed by the first App Store upload
+  (PEEK-253), which must report no missing-reason warning.
 
 **App Store readiness (1.12.5; workstream `app-store-readiness.md`)**
 
