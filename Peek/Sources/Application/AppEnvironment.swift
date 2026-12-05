@@ -26,7 +26,12 @@ struct AppEnvironment {
     let notificationScheduler: any NotificationScheduling
 
     static func live() -> AppEnvironment {
-        AppEnvironment(
+        #if DEBUG || PEEK_DEMO
+        if DemoMode.isRequested(), let demo = demo() {
+            return demo
+        }
+        #endif
+        return AppEnvironment(
             calendarManager: CalendarManager(
                 eventStore: EventKitCalendarEventStore(),
                 preferencesStore: UserDefaults.standard
@@ -34,4 +39,19 @@ struct AppEnvironment {
             notificationScheduler: NotificationManager.shared
         )
     }
+
+    #if DEBUG || PEEK_DEMO
+    /// Demo mode (ADR 0007): fictional calendars and context file, and demo
+    /// settings kept apart from the user's. Real notifications are scheduled,
+    /// so reminders and alerts can be checked.
+    static func demo(scenario: DemoScenario = .make()) -> AppEnvironment? {
+        guard let defaults = DemoMode.makeDefaults() else { return nil }
+        let store = DemoCalendarEventStore(scenario: scenario)
+        ContextFolderStore.replaceShared(with: ContextFolderStore(defaults: defaults, fixedFile: store.contextFile))
+        return AppEnvironment(
+            calendarManager: CalendarManager(eventStore: store, preferencesStore: defaults),
+            notificationScheduler: NotificationManager.shared
+        )
+    }
+    #endif
 }
