@@ -42,7 +42,10 @@ from an open-source project.
 
 ## Validation
 
-- Linux checks: see the pull request. Build and tests: CI `build-and-test`.
+- Linux: check-version, check-design-tokens, check-localization,
+  check-personal-data (`--commits origin/main`), `git diff --check`, YAML parse.
+- Build and tests ran in CI, not locally: `build-and-test` passed on c8dcd8d,
+  https://github.com/acattelan77/peek/actions/runs/47542760231
 
 ## Decisions and open questions
 
