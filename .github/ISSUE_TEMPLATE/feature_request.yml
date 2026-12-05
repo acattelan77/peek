@@ -1,0 +1,27 @@
+name: Feature request
+description: Suggest a change or a new capability.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Peek augments macOS Calendar and keeps calendar data on the Mac: no
+        account, no backend, no telemetry. Proposals that add a network service
+        or change the calendar export or context file contracts need a design
+        discussion first, so describe the problem before the solution.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What you are trying to do and what gets in the way today.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: How Peek could solve it. Mockups or sketches are welcome (no real calendar content).
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered

@@ -165,6 +165,12 @@ All merged to `main` between 1.6.0 and 1.16.8. Checks in `docs/MAC_CHECKS.md`.
 * **PEEK-288 — Shipped (1.16.8):** demo mode in the test installer
   (`PEEK_DEMO=1`): fictional calendars, people and context file timed from
   launch, for the Mac checks and the App Store screenshots (ADR 0007).
+* **PEEK-289 — Shipped (docs, no bump):** open-source community files: code of
+  conduct, issue templates, a first-contribution path, private vulnerability
+  reporting in `SECURITY.md`, Dependabot for GitHub Actions. Owner steps on
+  GitHub: enable private vulnerability reporting (Settings > Code security),
+  add repository topics, turn off the unused Wiki, add README screenshots taken
+  in demo mode.
 
 **App Store readiness (1.12.5; workstream `app-store-readiness.md`)**
 
