@@ -49,12 +49,18 @@ creating test events on real calendars.
 - [x] Scenario, store, wiring, tests
 - [x] Distribution guard and test installer flag
 - [x] ADR 0007 and docs
-- [ ] CI `build-and-test` and `test-installer` green
+- [x] CI `build-and-test` and `test-installer` green
 
 ## Validation
 
 - Linux: the four check scripts, `git diff --check`, `bash -n`, YAML parse.
-  Build and tests run in CI only.
+- Build and tests ran in CI, not locally:
+  https://github.com/acattelan77/peek/actions/runs/47533600224/job/145716046361
+- The test installer built in Release with `PEEK_DEMO` and its binary contains
+  demo mode (step "Verify demo mode is compiled in").
+- Not checked anywhere yet: demo mode running on a Mac (PEEK-288 in
+  `docs/MAC_CHECKS.md`), and `--distribution` rejecting a demo build, which
+  only runs in the release and App Store scripts.
 
 ## Decisions and open questions
 
