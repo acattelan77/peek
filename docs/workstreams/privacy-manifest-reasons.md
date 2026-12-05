@@ -38,12 +38,13 @@ and CI fails when a declared reason disappears.
       `contentModificationDate` (context file), `creationDate` (diagnostics).
       No system boot time, disk space or active keyboard APIs.
 - [x] Manifest entry, bundle check, version bump, docs
-- [ ] CI `build-and-test` green on the pull request
+- [x] CI `build-and-test` green on the pull request
 
 ## Validation
 
 - Linux: `plistlib` parses the manifest; `bash -n` on the script; the four
-  check scripts; `git diff --check`. Build, tests and the bundle check run in CI.
+  check scripts; `git diff --check`. Build, tests and the bundle check ran in
+  CI, not locally: https://github.com/acattelan77/peek/actions/runs/47532490418/job/145712560335
 
 ## Decisions and open questions
 
