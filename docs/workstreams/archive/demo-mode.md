@@ -1,7 +1,7 @@
 # Workstream: Demo mode
 
 - Roadmap ID: PEEK-288
-- Status: Active (draft pull request open; stacked on PEEK-287; owner merges)
+- Status: Done (merged to main 2026-12-05)
 - Owner: Claude Code (cloud session)
 - Branch/worktree: `claude/demo-mode`
 - Last updated: 2026-12-05

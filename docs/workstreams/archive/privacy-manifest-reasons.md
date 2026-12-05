@@ -1,7 +1,7 @@
 # Workstream: Privacy manifest required reasons
 
 - Roadmap ID: PEEK-287
-- Status: Active (draft pull request open; owner merges)
+- Status: Done (merged to main 2026-12-05)
 - Owner: Claude Code (cloud session)
 - Branch/worktree: `claude/project-thread-guk81j`
 - Last updated: 2026-12-05
