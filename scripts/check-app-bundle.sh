@@ -41,6 +41,10 @@ if [ -f "${MANIFEST}" ]; then
         || fail "privacy manifest does not declare the UserDefaults reason"
     plist_value "${MANIFEST}" NSPrivacyAccessedAPITypes | grep -q "NSPrivacyAccessedAPICategoryFileTimestamp" \
         || fail "privacy manifest does not declare the file timestamp reason"
+    for reason in CA92.1 3B52.1 C617.1; do
+        plist_value "${MANIFEST}" NSPrivacyAccessedAPITypes | grep -q "${reason}" \
+            || fail "privacy manifest does not declare required reason ${reason}"
+    done
 else
     fail "PrivacyInfo.xcprivacy is missing from Contents/Resources"
 fi

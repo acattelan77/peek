@@ -12,8 +12,8 @@ Connect. Submitting for App Review stays last and is the owner's step.
 
 * `Peek/Resources/PrivacyInfo.xcprivacy` is bundled in the app. It declares no
   tracking, no tracking domains, the two required-reason APIs Peek uses
-  (UserDefaults `CA92.1`, file timestamps `3B52.1` for the user-picked context
-  folder) and the data the optional Claude brief sends off the Mac.
+  (UserDefaults `CA92.1`; file timestamps `3B52.1` for the user-picked context
+  folder and `C617.1` for pruning Peek's own diagnostics files) and the data the optional Claude brief sends off the Mac.
 * `Info.plist` sets `ITSAppUsesNonExemptEncryption` to `NO`, so App Store
   Connect does not ask the export-compliance question for each build.
 * `scripts/check-app-bundle.sh <Peek.app> [--distribution]` checks a built app
