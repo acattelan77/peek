@@ -6,9 +6,11 @@ Security fixes target the latest version on `main`.
 
 ## Reporting
 
-Report vulnerabilities privately to the repository owner, not in a public
-issue. Do not include real calendar content, meeting credentials, API keys
-or signing material.
+Report vulnerabilities privately with GitHub's
+[private vulnerability reporting](https://github.com/acattelan77/peek/security/advisories/new)
+("Report a vulnerability" in the repository's Security tab), never in a public
+issue. Only the maintainer can read the report. Do not include real calendar
+content, meeting credentials, API keys or signing material.
 
 ## Security and privacy model
 
