@@ -135,7 +135,7 @@ final class DemoEvent: EKEvent {
         event.notes = spec.notes
         event.url = spec.url.flatMap(URL.init(string:))
 
-        let attendees = spec.attendees.map(DemoParticipant.init(person:))
+        let attendees = spec.attendees.compactMap(DemoParticipant.make(person:))
         let extras = Extras(
             identifier: "demo-\(spec.key)",
             attendees: attendees,
@@ -147,37 +147,63 @@ final class DemoEvent: EKEvent {
     }
 }
 
-/// A fictional attendee. EventKit has no public initializer for participants,
-/// so every property the app reads is overridden.
+/// A fictional attendee. EventKit has no public initializer for participants
+/// and its own `init` needs private class methods, so the object is allocated
+/// without `init`; it adds no stored properties and overrides every accessor
+/// the app reads, taking the values from an associated scenario person.
 final class DemoParticipant: EKParticipant {
-    private let person: DemoScenario.Person
+    private final class Box: NSObject {
+        let person: DemoScenario.Person
 
-    init(person: DemoScenario.Person) {
-        self.person = person
-        super.init()
+        init(_ person: DemoScenario.Person) {
+            self.person = person
+        }
     }
 
-    var isOrganizerInScenario: Bool { person.isOrganizer }
+    private static var personKey: UInt8 = 0
 
-    override var name: String? { person.name }
+    static func make(person: DemoScenario.Person) -> DemoParticipant? {
+        let allocated = (DemoParticipant.self as AnyObject)
+            .perform(NSSelectorFromString("alloc"))?
+            .takeRetainedValue()
+        guard let participant = allocated as? DemoParticipant else { return nil }
+        objc_setAssociatedObject(participant, &personKey, Box(person), .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        return participant
+    }
 
-    override var url: URL { URL(string: "mailto:\(person.email)") ?? URL(string: "mailto:demo@example.com")! }
+    private var person: DemoScenario.Person? {
+        (objc_getAssociatedObject(self, &Self.personKey) as? Box)?.person
+    }
 
-    override var isCurrentUser: Bool { person.isCurrentUser }
+    var isOrganizerInScenario: Bool { person?.isOrganizer ?? false }
+
+    override var name: String? { person?.name }
+
+    override var url: URL {
+        URL(string: "mailto:\(person?.email ?? "demo@example.com")") ?? URL(string: "mailto:demo@example.com")!
+    }
+
+    override var isCurrentUser: Bool { person?.isCurrentUser ?? false }
 
     override var participantType: EKParticipantType { .person }
 
     override var participantRole: EKParticipantRole {
-        person.isOrganizer ? .chair : .required
+        (person?.isOrganizer ?? false) ? .chair : .required
     }
 
     override var participantStatus: EKParticipantStatus {
-        switch person.response {
+        switch person?.response ?? .pending {
         case .accepted: return .accepted
         case .tentative: return .tentative
         case .declined: return .declined
         case .pending: return .pending
         }
     }
+
+    override var description: String { "DemoParticipant(\(person?.name ?? "?"))" }
+
+    override func isEqual(_ object: Any?) -> Bool { self === (object as AnyObject?) }
+
+    override var hash: Int { ObjectIdentifier(self).hashValue }
 }
 #endif

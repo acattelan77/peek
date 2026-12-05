@@ -13,6 +13,7 @@ Clarifications that do not change the decision are added as dated amendments.
 | [0004](0004-meeting-context-file.md) | Read-only meeting-context file in a user-chosen folder | Accepted, amended 2026-11-24 and 2026-11-25 |
 | [0005](0005-meeting-brief-data-and-consent.md) | Meeting brief engines, data sent and consent | Accepted |
 | [0006](0006-local-diagnostics.md) | Local diagnostics without meeting content | Accepted |
+| [0007](0007-demo-mode.md) | Demo mode with fictional data, outside distribution builds | Accepted |
 
 New records take the next number and start from this outline: title, status,
 date, roadmap IDs, Context, Decision, Consequences.

@@ -17,6 +17,19 @@ file grows past about 300 lines, move the oldest minor versions there.
   commits' authors and messages. `AGENTS.md` and the pull-request template say
   how to comply.
 
+## 1.16.8 - 2026-12-05
+
+### Added
+
+- PEEK-288: demo mode for Mac checks and screenshots, in the test installer
+  only. Quit Peek, then run
+  `PEEK_DEMO=1 /Applications/Peek.app/Contents/MacOS/Peek` in Terminal: Peek
+  shows fictional calendars, people and a context file, with meetings timed
+  from launch (one in progress, one in 3 minutes, one in 12). Demo settings,
+  mutes and hidden events are kept apart from yours; your calendars and
+  context folder are not read. Quit and open Peek normally to leave it. App
+  Store and Developer ID builds do not contain it (ADR 0007).
+
 ## 1.16.7 - 2026-12-05
 
 ### Fixed

@@ -11,7 +11,18 @@ artifact of the "Test installer" workflow) unless a section says otherwise.
 Use fictional or test events where you can, and never paste real meeting
 content into an issue or pull request.
 
-Pending since: 1.6.0 to 1.16.6 (2026-11-23 to 2026-11-26). The owner has not
+**Demo mode (1.16.8, test installer only).** Quit Peek, then run
+`PEEK_DEMO=1 /Applications/Peek.app/Contents/MacOS/Peek` in Terminal. Peek
+shows fictional calendars, people and a context file, timed from launch: a
+meeting in progress, "Renewal call with Northwind" in 3 minutes (people,
+context, brief from the file), "Team weekly sync" in 12 minutes (Teams link),
+lunch, a candidate interview with Zoom boilerplate in its notes, a declined
+town hall, "Board prep" on two calendars, all-day events, events across the
+month and today's priorities. Relaunch to reset the times; quit and open Peek
+normally to leave. It cannot cover Calendar or Contacts permissions, Contacts
+matching, `--export` and real screen sharing: use real or test events there.
+
+Pending since: 1.6.0 to 1.16.8 (2026-11-23 to 2026-12-05). The owner has not
 recorded any check as passed yet; the ticked PEEK-282 boxes are the
 contributor's own checks.
 
@@ -225,6 +236,19 @@ hardware configurations.
 - [ ] `log show --last 10m --predicate 'subsystem == "com.peek.app"' --info`
       shows no `scheduled result=failed`; if one appears, the `failed reason=…`
       line next to it names the cause.
+
+## PEEK-288: demo mode (1.16.8)
+
+- [ ] With Peek quit, the Terminal command opens Peek with the "Demo Work",
+      "Demo Personal" and "Demo Holidays" calendars and no onboarding.
+- [ ] The menu bar counts down to "Renewal call with Northwind"; at 2 minutes
+      the heads-up card appears and at the start the chosen alert.
+- [ ] The renewal meeting page shows Ada Lovelace (CEO, Northwind) and Charles
+      Babbage, the context headline, two points, "Account notes" and no
+      "Insecure link".
+- [ ] Today's priorities show three items and the "Plan" and "Day note" links.
+- [ ] Muting or hiding a demo meeting, then reopening Peek normally: your own
+      events and settings are unchanged.
 
 ## PEEK-AUD-07: release validation (needs hardware and a clean account)
 

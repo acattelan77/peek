@@ -21,7 +21,7 @@ range.
 
 ## Current state
 
-Last updated 2026-12-05, with `main` at 1.16.7 (last full review 2026-11-25).
+Last updated 2026-12-05, with `main` at 1.16.8 (last full review 2026-11-25).
 
 The app is feature-complete for its first public release: phases 1 to 4 of the
 Peek 2.0 plan, the Peek 2.0 mockup alignment, App Store packaging and the
@@ -41,7 +41,8 @@ signed, notarized DMG (owner decision, 2026-11-23). App Store submission is the
 last step and is the owner's.
 
 1. **Checks on a Mac — Blocked on the owner.** Every `Shipped` item below has its
-   checks in `docs/MAC_CHECKS.md`. PEEK-AUD-07 (clean account, macOS 13 hardware,
+   checks in `docs/MAC_CHECKS.md`. Most can run in demo mode (PEEK-288), without
+   test events on real calendars. PEEK-AUD-07 (clean account, macOS 13 hardware,
    notched and external displays, VoiceOver, Increased Contrast, Reduce Motion)
    also needs hardware that is not available yet.
 2. **Owner decisions — Blocked on the owner.** App name, bundle ID (`com.peek.app`
@@ -68,7 +69,7 @@ last step and is the owner's.
 
 ## Shipped, awaiting checks on a Mac
 
-All merged to `main` between 1.6.0 and 1.16.7. Checks in `docs/MAC_CHECKS.md`.
+All merged to `main` between 1.6.0 and 1.16.8. Checks in `docs/MAC_CHECKS.md`.
 
 **Design**
 
@@ -127,7 +128,7 @@ All merged to `main` between 1.6.0 and 1.16.7. Checks in `docs/MAC_CHECKS.md`.
 * **PEEK-264 — Shipped:** context older than 36 hours hides the day block and is
   dated on the meeting page.
 
-**Pre-release robustness (1.13.1 to 1.16.7)**
+**Pre-release robustness (1.13.1 to 1.16.8)**
 
 * **PEEK-275 — Shipped (1.13.1):** local diagnostics without meeting content,
   MetricKit, "Export diagnostics" (ADR 0006).
@@ -161,6 +162,9 @@ All merged to `main` between 1.6.0 and 1.16.7. Checks in `docs/MAC_CHECKS.md`.
   reason `C617.1` for Peek's own diagnostics files, and the bundle check
   requires every declared reason. Confirmed by the first App Store upload
   (PEEK-253), which must report no missing-reason warning.
+* **PEEK-288 — Shipped (1.16.8):** demo mode in the test installer
+  (`PEEK_DEMO=1`): fictional calendars, people and context file timed from
+  launch, for the Mac checks and the App Store screenshots (ADR 0007).
 
 **App Store readiness (1.12.5; workstream `app-store-readiness.md`)**
 
