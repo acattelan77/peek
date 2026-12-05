@@ -275,8 +275,9 @@ the product page but is easier to challenge in review. If you pick it, remove
 ## Screenshots plan
 
 Mac screenshots must be 16:10 at 1280×800, 1440×900, 2560×1600 or 2880×1800;
-one to ten per localization. Plan five at 2880×1800, captured on a demo
-account with fictional calendars and people (never real meetings or contacts),
+one to ten per localization. Plan five at 2880×1800, captured in demo mode
+(`PEEK_DEMO=1`, test installer, ADR 0007) with its fictional calendars and
+people (never real meetings or contacts),
 light appearance first, with a short caption bar above each:
 
 1. Menu bar with the "8m - Ada" countdown and the open popover: "Your next

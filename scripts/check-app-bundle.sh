@@ -9,7 +9,8 @@ set -euo pipefail
 # Usage: scripts/check-app-bundle.sh <path/to/Peek.app> [--distribution]
 #
 # --distribution also requires a signed app without get-task-allow, which is
-# true only for an exported App Store or Developer ID build.
+# true only for an exported App Store or Developer ID build, and an app
+# without demo mode (ADR 0007), which only Debug and test installer builds have.
 
 APP_PATH="${1:-}"
 MODE="${2:-}"
@@ -86,6 +87,10 @@ elif [ "${MODE}" = "--distribution" ]; then
     fail "distribution build is not signed"
 else
     echo "note: unsigned build, entitlements not checked"
+fi
+
+if [ "${MODE}" = "--distribution" ] && grep -aq "com.peek.app.demo-mode" "${APP_PATH}/Contents/MacOS/Peek" 2>/dev/null; then
+    fail "distribution build contains demo mode (PEEK_DEMO or DEBUG was set)"
 fi
 
 if [ "${failures}" -gt 0 ]; then

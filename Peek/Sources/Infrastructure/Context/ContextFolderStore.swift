@@ -5,11 +5,14 @@ import Foundation
 /// Store build keeps read access across launches. Read-only: Peek never
 /// writes, moves or deletes anything in that folder.
 final class ContextFolderStore {
-    static let shared = ContextFolderStore()
+    /// Replaced only by demo mode, before anything reads it (ADR 0007).
+    private(set) static var shared = ContextFolderStore()
 
     static let bookmarkKey = "contextFolderBookmark"
 
     private let defaults: UserDefaults
+    /// A file held in memory instead of the chosen folder (demo mode).
+    private let fixedFile: MeetingContextFile?
     private let lock = NSLock()
     private var cachedFile: MeetingContextFile?
     private var cachedModificationDate: Date?
@@ -17,17 +20,26 @@ final class ContextFolderStore {
     /// How often the file's modification date is checked at most.
     private let recheckInterval: TimeInterval = 30
 
-    init(defaults: UserDefaults = .standard) {
+    init(defaults: UserDefaults = .standard, fixedFile: MeetingContextFile? = nil) {
         self.defaults = defaults
+        self.fixedFile = fixedFile
     }
 
+    #if DEBUG || PEEK_DEMO
+    /// Demo mode's fictional context file replaces the chosen folder.
+    static func replaceShared(with store: ContextFolderStore) {
+        shared = store
+    }
+    #endif
+
     var hasFolder: Bool {
-        defaults.data(forKey: Self.bookmarkKey) != nil
+        fixedFile != nil || defaults.data(forKey: Self.bookmarkKey) != nil
     }
 
     /// The folder's display name, or nil when none is set or it can't be resolved.
     var folderName: String? {
-        resolveFolder()?.url.lastPathComponent
+        if fixedFile != nil { return "Demo" }
+        return resolveFolder()?.url.lastPathComponent
     }
 
     /// Saves a folder the user picked in an open panel.
@@ -70,6 +82,9 @@ final class ContextFolderStore {
 
     /// Why the file isn't being used, for a Preferences footnote.
     func status() -> Status {
+        if let fixedFile {
+            return .ready(eventCount: fixedFile.entries.count, generatedAt: fixedFile.generatedAt)
+        }
         guard hasFolder else { return .noFolder }
         guard let folder = resolveFolder() else { return .folderUnavailable }
         let accessing = folder.url.startAccessingSecurityScopedResource()
@@ -106,6 +121,7 @@ final class ContextFolderStore {
     }
 
     private func currentFile() -> MeetingContextFile? {
+        if let fixedFile { return fixedFile }
         let now = Date()
         lock.lock()
         if let lastCheck, now.timeIntervalSince(lastCheck) < recheckInterval {

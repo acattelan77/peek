@@ -24,11 +24,18 @@ jobs:
       - name: Validate version metadata
         run: ./scripts/check-version.sh
 
-      - name: Build Release app (ad-hoc signed)
+      - name: Build Release app (ad-hoc signed, with demo mode)
+        # PEEK_DEMO compiles demo mode in (ADR 0007). Only this test installer
+        # sets it; App Store and Developer ID builds never do, and
+        # check-app-bundle.sh --distribution fails if one contains it.
         run: |
           xcodebuild -scheme "Peek" -configuration Release -derivedDataPath ./build \
             CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM="" \
-            CODE_SIGNING_REQUIRED=YES CODE_SIGNING_ALLOWED=YES build
+            CODE_SIGNING_REQUIRED=YES CODE_SIGNING_ALLOWED=YES \
+            'SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) PEEK_DEMO' build
+
+      - name: Verify demo mode is compiled in
+        run: grep -aq "com.peek.app.demo-mode" build/Build/Products/Release/Peek.app/Contents/MacOS/Peek
 
       - name: Verify signature and entitlements
         run: |

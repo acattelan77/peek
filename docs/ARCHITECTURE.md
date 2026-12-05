@@ -43,7 +43,8 @@ Peek/Sources/
 │   ├── Brief/               Brief engine protocol and MeetingBriefService (PEEK-221..224)
 │   ├── Diagnostics/         Diagnostics export report (PEEK-275)
 │   └── *.swift              AppEnvironment, alert timing, discreet mode, meeting
-│                            context provider, status-bar space policy, behavior seams
+│                            context provider, status-bar space policy, behavior seams,
+│                            demo mode and its fictional scenario (ADR 0007)
 ├── Domain/
 │   ├── Events/              Pipeline (filter, order, dedupe, limit), urgency,
 │   │                        overrides (mute/hide), month grid, event detail
@@ -56,7 +57,7 @@ Peek/Sources/
 │   ├── TimeZones/           World clocks
 │   └── Models/              AppPreferences and constraints
 ├── Infrastructure/
-│   ├── Calendar/            EventKit store adapter
+│   ├── Calendar/            EventKit store adapter; demo store (Debug and test installer only)
 │   ├── Notifications/       UserNotifications scheduler
 │   ├── Context/             Context-folder bookmark and reader, Contacts lookup
 │   ├── Brief/               On-device (FoundationModels) and Claude engines, cache
