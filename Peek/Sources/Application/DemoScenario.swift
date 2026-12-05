@@ -84,6 +84,8 @@ struct DemoScenario {
     }
 
     let generatedAt: Date
+    /// The time zone `day.date` is a local date in.
+    let timeZone: TimeZone
     let calendars: [CalendarSpec]
     let events: [EventSpec]
     let day: DaySpec
@@ -220,7 +222,7 @@ struct DemoScenario {
             ]
         )
 
-        return DemoScenario(generatedAt: minute, calendars: calendars, events: events, day: daySpec)
+        return DemoScenario(generatedAt: minute, timeZone: calendar.timeZone, calendars: calendars, events: events, day: daySpec)
     }
 
     // MARK: Context file
@@ -228,7 +230,7 @@ struct DemoScenario {
     /// The scenario's `peek-context.json` (ADR 0004, schema 1). `exportIDs`
     /// maps each event key to the PEEK-111 export id of the event built for it;
     /// events without an id are left out.
-    func contextFileJSON(exportIDs: [String: String], timeZone: TimeZone = .autoupdatingCurrent) throws -> Data {
+    func contextFileJSON(exportIDs: [String: String]) throws -> Data {
         let stamp = ISO8601DateFormatter()
         stamp.formatOptions = [.withInternetDateTime]
         stamp.timeZone = timeZone
