@@ -1,0 +1,58 @@
+name: Bug report
+description: Something in Peek does not work as described.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Please do not paste real calendar content: no
+        meeting titles, attendees, notes, links or email addresses. Describe the
+        event in general terms ("a recurring Teams meeting with three attendees")
+        or reproduce it with demo data (`PEEK_DEMO=1`). Security issues go
+        through private reporting, not here.
+  - type: input
+    id: peek-version
+    attributes:
+      label: Peek version and build
+      description: Shown in Peek's Settings window and in the diagnostics export.
+      placeholder: "1.16.8 (62)"
+    validations:
+      required: true
+  - type: input
+    id: macos-version
+    attributes:
+      label: macOS version
+      placeholder: "macOS 15.2"
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How you installed Peek
+      options:
+        - Built from source
+        - Test installer (ad-hoc DMG)
+        - Release DMG
+        - Mac App Store
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what Peek did instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. ...
+        2. ...
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics (optional)
+      description: The Diagnostics export contains counts and outcomes only, no event content. Paste it or attach it.
+      render: text
