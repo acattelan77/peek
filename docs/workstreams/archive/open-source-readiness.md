@@ -1,10 +1,10 @@
 # Workstream: open-source readiness
 
 - Roadmap ID: PEEK-289
-- Status: Active
+- Status: Done (merged to main 2026-12-06; owner steps on GitHub stay listed under PEEK-289 in docs/ROADMAP.md)
 - Owner: Claude Code
 - Branch/worktree: claude/project-thread-7x6gwj
-- Last updated: 2026-12-05
+- Last updated: 2026-12-06
 
 ## Objective
 
