@@ -167,10 +167,9 @@ All merged to `main` between 1.6.0 and 1.16.8. Checks in `docs/MAC_CHECKS.md`.
   launch, for the Mac checks and the App Store screenshots (ADR 0007).
 * **PEEK-289 — Shipped (docs, no bump):** open-source community files: code of
   conduct, issue templates, a first-contribution path, private vulnerability
-  reporting in `SECURITY.md`, Dependabot for GitHub Actions. Owner steps on
-  GitHub: enable private vulnerability reporting (Settings > Code security),
-  add repository topics, turn off the unused Wiki, add README screenshots taken
-  in demo mode.
+  reporting in `SECURITY.md`, Dependabot for GitHub Actions. Private
+  vulnerability reporting, repository topics and the Wiki (off) are set on
+  GitHub. Remaining owner step: add README screenshots taken in demo mode.
 
 **App Store readiness (1.12.5; workstream `app-store-readiness.md`)**
 
