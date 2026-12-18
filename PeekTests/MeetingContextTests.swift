@@ -435,10 +435,18 @@ final class ContextLinkPolicyTests: XCTestCase {
     private let accepted = [
         "https://example.com/notes",
         "obsidian://open?vault=Notes&file=today",
-        "OBSIDIAN://open?vault=Notes"
+        "OBSIDIAN://open?vault=Notes",
+        "http://localhost:4242/#event:abc",
+        "http://127.0.0.1:8080/notes",
+        "HTTP://LOCALHOST/"
     ]
     private let rejected = [
         "http://example.com",
+        "http://localhost.example.com/",
+        "http://127.0.0.2/",
+        "http://user:secret@localhost:4242/", // personal-data: fictional
+        "http://user@127.0.0.1/", // personal-data: fictional
+        "http://",
         "file:///etc/passwd",
         "javascript:alert(1)",
         "x-apple.systempreferences:com.apple.preference.security",
@@ -459,6 +467,13 @@ final class ContextLinkPolicyTests: XCTestCase {
 
     func testAllowlistIsFixed() {
         XCTAssertEqual(ContextLinkPolicy.allowedSchemes, ["https", "obsidian"])
+        XCTAssertEqual(ContextLinkPolicy.loopbackHosts, ["localhost", "127.0.0.1"])
+    }
+
+    func testLoopbackHTTPOnlyOnThisMac() {
+        XCTAssertTrue(ContextLinkPolicy.isAllowed(URL(string: "http://localhost:4242/#event:abc")!))
+        XCTAssertFalse(ContextLinkPolicy.isAllowed(URL(string: "http://example.com/")!))
+        XCTAssertFalse(ContextLinkPolicy.isAllowed(URL(string: "http://user@localhost/")!)) // personal-data: fictional
     }
 
     func testAcceptedSchemes() throws {

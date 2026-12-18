@@ -17,6 +17,15 @@ file grows past about 300 lines, move the oldest minor versions there.
   commits' authors and messages. `AGENTS.md` and the pull-request template say
   how to comply.
 
+## 1.17.0 - 2026-12-18
+
+### Changed
+
+- PEEK-290: context-file links may point to a web app on this Mac:
+  `http://localhost/…` or `http://127.0.0.1/…`, any port, no user or
+  password. Other `http` links are still dropped, and every link still opens
+  only on click (ADR 0008).
+
 ## 1.16.8 - 2026-12-05
 
 ### Added

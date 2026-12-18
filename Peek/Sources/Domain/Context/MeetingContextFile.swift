@@ -297,14 +297,19 @@ private struct Lenient<Value: Decodable>: Decodable {
 }
 
 /// The link schemes a context file may use (PEEK-262, ADR 0004). Fixed in code,
-/// not configurable: `https` for web pages and `obsidian` for notes. Every other
-/// scheme (`http`, `file`, `javascript`, `x-apple…`) is dropped when the file is
-/// read, and checked again before a click opens a link.
+/// not configurable: `https` for web pages and `obsidian` for notes. Plain `http`
+/// is accepted only for a web app on this Mac: host `localhost` or `127.0.0.1`,
+/// no user or password (PEEK-290, ADR 0008). Every other scheme or host (`http`
+/// to anywhere else, `file`, `javascript`, `x-apple…`) is dropped when the file
+/// is read, and checked again before a click opens a link.
 enum ContextLinkPolicy {
     static let allowedSchemes: Set<String> = ["https", "obsidian"]
+    static let loopbackHosts: Set<String> = ["localhost", "127.0.0.1"]
 
     static func isAllowed(_ url: URL) -> Bool {
-        guard let scheme = url.scheme?.lowercased(), allowedSchemes.contains(scheme) else { return false }
+        guard let scheme = url.scheme?.lowercased() else { return false }
+        if scheme == "http" { return isLoopback(url) }
+        guard allowedSchemes.contains(scheme) else { return false }
         switch scheme {
         case "https":
             return !(url.host ?? "").isEmpty
@@ -312,5 +317,11 @@ enum ContextLinkPolicy {
             // "obsidian://open?vault=…": something after the scheme is required.
             return url.absoluteString.count > scheme.count + "://".count
         }
+    }
+
+    /// `http://localhost:4242/…` or `http://127.0.0.1/…`, with no credentials.
+    private static func isLoopback(_ url: URL) -> Bool {
+        guard let host = url.host?.lowercased(), loopbackHosts.contains(host) else { return false }
+        return url.user == nil && url.password == nil
     }
 }
