@@ -115,6 +115,13 @@ contributor's own checks.
 - [ ] A badge-only calendar gets no notification, card or start alert.
 - [ ] Light and dark menu bars; Preferences > Alerts matches the canvas.
 
+## PEEK-290: loopback links (1.17.0)
+
+- [ ] A context file with an event link `http://localhost:4242/` and a day link
+      `http://127.0.0.1:4242/` shows both buttons; a click opens the default
+      browser on that address from the sandboxed build.
+- [ ] `http://example.com` and `http://user@localhost/` links are not shown.
+
 ## PEEK-261 to PEEK-264: day priorities and links (1.13.0)
 
 - [ ] A context file whose `day.date` is today shows three priorities and a link

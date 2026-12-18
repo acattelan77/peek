@@ -146,7 +146,8 @@ stderr behavior:
 Peek reads `peek-context.json` from a folder the user picked, through an
 app-scoped, read-only security bookmark. It never writes, moves or deletes
 anything there. Events are matched by the export's `id`. Links are limited to
-the `ContextLinkPolicy` allowlist (`https`, `obsidian`) and re-checked on click.
+the `ContextLinkPolicy` allowlist (`https`, `obsidian`, and `http` only to
+`localhost` or `127.0.0.1`, ADR 0008) and re-checked on click.
 New fields must be optional; a breaking change needs a new `schemaVersion`.
 
 ## Conventions

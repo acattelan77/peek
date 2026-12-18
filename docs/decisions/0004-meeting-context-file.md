@@ -84,7 +84,8 @@ The change is additive, so `schemaVersion` stays `1`.
   in memory with the rest of the file and is never logged or written anywhere.
 * **Bullets** are the points still open; a writer leaves done points out. The
   lead-time notification and the 2-minute card count them ("2 to prepare: …").
-* **Links.** The allowlist is fixed in code: `https` and `obsidian`, for
+* **Links.** (Extended by ADR 0008: `http` to `localhost` or `127.0.0.1` is
+  also accepted.) The allowlist is fixed in code: `https` and `obsidian`, for
   `events[].links` and `day.links`. Every other scheme (`http`, `file`,
   `javascript`, `x-apple…`, app schemes) is dropped when the file is read, and
   the opener checks the scheme again. `obsidian` is accepted because the file

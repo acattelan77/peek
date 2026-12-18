@@ -26,8 +26,9 @@ content, meeting credentials, API keys or signing material.
   on "Show who you're meeting", and lookups stay on the Mac.
 * **Read-only context folder.** Peek reads `peek-context.json` from a folder the
   user picks, through a read-only, app-scoped security bookmark, and never
-  writes there. Context links are limited to an allowlist (`https`, `obsidian`)
-  and opened only on click (ADR 0004).
+  writes there. Context links are limited to an allowlist (`https`, `obsidian`,
+  and `http` only to `localhost` or `127.0.0.1`) and opened only on click
+  (ADR 0004, ADR 0008).
 * **Meeting links.** Join links must use HTTPS and match the trusted provider
   patterns, with length limits on the input text.
 * **Diagnostics.** Logs, the local journal and the diagnostics export carry
