@@ -165,9 +165,9 @@ All merged to `main` between 1.6.0 and 1.16.8. Checks in `docs/MAC_CHECKS.md`.
 * **PEEK-288 — Shipped (1.16.8):** demo mode in the test installer
   (`PEEK_DEMO=1`): fictional calendars, people and context file timed from
   launch, for the Mac checks and the App Store screenshots (ADR 0007).
-* **PEEK-290 — Active:** context-file links may use `http` to `localhost` or
+* **PEEK-290 — Shipped (1.17.0):** context-file links may use `http` to `localhost` or
   `127.0.0.1`, so a writer can link a meeting to a local web app (ADR 0008).
-  Workstream: `docs/workstreams/context-loopback-links.md`.
+  Mac checks in `docs/MAC_CHECKS.md`.
 * **PEEK-289 — Shipped (docs, no bump):** open-source community files: code of
   conduct, issue templates, a first-contribution path, private vulnerability
   reporting in `SECURITY.md`, Dependabot for GitHub Actions. Private

@@ -1,7 +1,7 @@
 # Workstream: Loopback HTTP context links
 
 - Roadmap ID: PEEK-290
-- Status: Active
+- Status: Done (merged in PR 18; Mac checks pending in `docs/MAC_CHECKS.md`)
 - Owner: Claude Code
 - Branch/worktree: `claude/context-loopback-links`
 - Last updated: 2026-12-18
@@ -35,12 +35,13 @@ the meeting page and in the day block and opens in the browser on click.
 
 - [x] Policy change and tests
 - [x] ADR 0008, docs, changelog, version 1.17.0 (build 63), Mac checks
-- [ ] CI `build-and-test` green
+- [x] CI `build-and-test` green
 
 ## Validation
 
-- Linux: the four check scripts and `git diff --check`. Build and tests run in
-  CI only (no Xcode in the cloud session).
+- Linux: the four check scripts and `git diff --check`. Build and tests ran in
+  CI only (no Xcode in the cloud session):
+  https://github.com/acattelan77/peek/actions/runs/50395001996/job/155492295890
 
 ## Decisions and open questions
 
@@ -49,4 +50,4 @@ the meeting page and in the day block and opens in the browser on click.
 
 ## Exact next action
 
-Read the CI result of the draft pull request; fix until `build-and-test` passes.
+Owner: run the PEEK-290 checks in `docs/MAC_CHECKS.md` on a Mac.
