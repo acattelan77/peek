@@ -100,7 +100,11 @@ move its line to `docs/history/ROADMAP-done.md`.
 * **No real personal data** in code, fixtures, docs, screenshots, examples,
   commit messages or commit metadata. The repository is public; use fictional
   names, `example.com` addresses and generic paths (`~/`, `/Users/you`). Commit
-  with a noreply email. Never commit signing material, built apps or local
+  with a noreply email. A merge made on GitHub creates a new commit with the
+  merger's account email, which no pull request check sees: keep "Keep my
+  email addresses private" on in the account's email settings, and when
+  squashing, confirm the commit email shown next to the button is the noreply
+  one. Never commit signing material, built apps or local
   files. `scripts/check-personal-data.py` enforces this in CI; a fixture that
   looks real on purpose ends its line with `personal-data: fictional`. Never
   write a denylisted term in clear to make the check pass: add its hash to
