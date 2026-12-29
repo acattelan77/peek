@@ -43,6 +43,8 @@ first TestFlight round. See "Release path" below.
   verify native control targets. See [the workstream](workstreams/audit-calendar.md).
 * **PEEK-AUD-10 — Active:** isolate the demo and record native-app verification.
   See [the workstream](workstreams/audit-demo.md).
+* **PEEK-AUD-11 — Active:** product and control records, repository review, and
+  release evidence. See [the workstream](workstreams/audit-governance.md).
 
 ## Release path
 

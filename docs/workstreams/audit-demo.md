@@ -24,7 +24,7 @@ Contacts, context folder, or login-item changes.
 ## Validation
 
 - Linux: shared static checks, translation tables and shell/whitespace checks passed.
-- GitHub CI supplies evidence for the demo and live code paths. The owner still
+- [GitHub CI](https://github.com/acattelan77/peek/actions/runs/52493277076) supplies evidence for the demo and live code paths. The owner still
   needs to record the Mac display, accessibility, and notification checks.
 
 ## Exact next action

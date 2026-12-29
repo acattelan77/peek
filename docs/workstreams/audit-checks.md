@@ -23,8 +23,9 @@ Use the same fail-closed checks locally and in GitHub Actions, with explicit wor
 
 - Linux: shared static checks, missing-input and token-violation trials, workflow
   lint, shell and JSON parsing, and Gitleaks history scan passed.
-- GitHub Actions will validate the unsigned macOS path. Signing and Claude
-  deny behavior still need their configured environments.
+- [macOS CI and Gitleaks](https://github.com/acattelan77/peek/actions/runs/52492102040)
+  and the [draft test installer](https://github.com/acattelan77/peek/actions/runs/52492101924)
+  passed. Signing and Claude deny behavior still need their configured environments.
 
 ## Exact next action
 

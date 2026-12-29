@@ -1,32 +1,39 @@
-## Summary
+## Summary for the owner
 
-<!-- What changes for the user or the codebase, and why. Name the roadmap IDs. -->
+- User outcome
+- Risk and who could be affected
+- Verification completed and still pending
+- How to revert and any irreversible effect
 
-## Version
+## Scope and version
 
-<!-- New version and build from Configuration/Version.xcconfig, or "No bump: docs/tests only". -->
+<!-- Link the approved roadmap item or Issue. State version and build or reason for no bump. -->
 
-## Validation
+## Risk and approval
 
-<!-- Commands run and where (locally on a Mac, or Linux plus CI). Link the CI run. -->
+<!-- Low, medium or high. Use CODEOWNERS and the effect on users, access, data and delivery. -->
+<!-- Record the owner’s approval from chat on these two lines before a medium- or high-risk merge. -->
+Owner approval:
+Approved commit:
 
-- [ ] `bash scripts/check-version.sh`
-- [ ] `bash scripts/check-design-tokens.sh`
-- [ ] `python3 scripts/check-localization.py`
-- [ ] `python3 scripts/check-personal-data.py --commits origin/main`
-- [ ] `git diff --check`
-- [ ] Build and tests (`build-and-test` in CI, or locally)
+## Checks
 
-## Checks on a Mac
+<!-- Name commands, results, environment and CI run URLs. Call out each skipped check. -->
+- [ ] Shared checks and relevant invariant tests
+- [ ] macOS CI or local Xcode verification
 
-<!-- The physical checks this change needs, also added to docs/MAC_CHECKS.md. "None" if none. -->
+## Real-app verification
 
-## Docs
+<!-- Candidate, scenario, result and coverage limits. For UI, attach the fictional-macOS visual matrix or list the remaining checks. -->
 
-- [ ] `CHANGELOG.md` entry, when the version is bumped
-- [ ] `docs/ROADMAP.md` item states
-- [ ] Workstream file updated (archived on merge)
-- [ ] ADR added or amended, when a contract, persistence, privacy or cross-layer rule changes
-- [ ] No real people, emails, company names, machine names or home paths in code,
-      fixtures, docs, screenshots or commit messages; commits use a noreply email
-- [ ] No secrets, signing material, build outputs or artifacts committed
+## Independent review
+
+<!-- Record the reviewer session, reviewed commit, findings and their resolution. -->
+
+## Revert
+
+<!-- Give the exact revert or recovery action. Link the runbook when needed. -->
+
+## Follow-up
+
+<!-- Link the workstream, Mac checks, changelog, ADR and any remaining owner decision. -->
