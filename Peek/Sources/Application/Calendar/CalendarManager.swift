@@ -2,6 +2,13 @@ import Foundation
 import EventKit
 
 class CalendarManager: ObservableObject {
+    enum RefreshState: Equatable {
+        case waiting
+        case loading
+        case ready
+        case failed
+    }
+
     private static let kLateGraceMinutes = 5
 
     private let eventStore: any CalendarEventStoring
@@ -9,6 +16,7 @@ class CalendarManager: ObservableObject {
     private var eventStoreChangedObserver: NSObjectProtocol?
     @Published var nextEvent: EKEvent?
     @Published var upcomingEvents: [EKEvent] = []
+    @Published private(set) var refreshState: RefreshState = .waiting
     private(set) var allUpcomingEvents: [EKEvent] = []
     /// Visible events not yet ended, including running ones (join shortcut).
     private(set) var activeEvents: [EKEvent] = []
@@ -333,6 +341,7 @@ class CalendarManager: ObservableObject {
 
         hasCalendarAccess = granted
         if !granted {
+            if refreshState != .waiting { refreshState = .waiting }
             nextEvent = nil
             upcomingEvents = []
             allUpcomingEvents = []
@@ -372,6 +381,7 @@ class CalendarManager: ObservableObject {
             completion(nil)
             return
         }
+        if refreshState == .waiting { refreshState = .loading }
         let enabledCalendarIDs = self.enabledCalendarIDs
         let hasCustomCalendarSelection = self.hasCustomCalendarSelection
         let lookaheadDays = self.lookaheadDays
@@ -406,10 +416,15 @@ class CalendarManager: ObservableObject {
 
             guard !calendars.isEmpty else {
                 DispatchQueue.main.async {
+                    guard self.hasCalendarAccess else {
+                        completion(nil)
+                        return
+                    }
                     self.nextEvent = nil
                     self.upcomingEvents = []
                     self.allUpcomingEvents = []
                     self.activeEvents = []
+                    if self.refreshState != .ready { self.refreshState = .ready }
                     completion(nil)
                 }
                 return
@@ -422,6 +437,7 @@ class CalendarManager: ObservableObject {
             let calendar = Calendar.autoupdatingCurrent
             guard let endDate = calendar.date(byAdding: .day, value: lookaheadDays, to: now) else {
                 DispatchQueue.main.async {
+                    if self.hasCalendarAccess { self.refreshState = .failed }
                     completion(nil)
                 }
                 return
@@ -450,10 +466,15 @@ class CalendarManager: ObservableObject {
                     minInterval: 300
                 )
                 DispatchQueue.main.async {
+                    guard self.hasCalendarAccess else {
+                        completion(nil)
+                        return
+                    }
                     self.nextEvent = nil
                     self.upcomingEvents = []
                     self.allUpcomingEvents = []
                     self.activeEvents = []
+                    if self.refreshState != .failed { self.refreshState = .failed }
                     completion(nil)
                 }
                 return
@@ -485,10 +506,15 @@ class CalendarManager: ObservableObject {
             )
 
             DispatchQueue.main.async {
+                guard self.hasCalendarAccess else {
+                    completion(nil)
+                    return
+                }
                 self.nextEvent = result.nextEvent
                 self.upcomingEvents = result.limitedEvents
                 self.allUpcomingEvents = result.upcomingEvents
                 self.activeEvents = result.activeEvents
+                if self.refreshState != .ready { self.refreshState = .ready }
                 completion(result.nextEvent)
             }
         }

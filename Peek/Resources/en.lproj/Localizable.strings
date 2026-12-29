@@ -310,3 +310,7 @@
 "Discreet mode: hide briefs and details" = "Discreet mode: hide briefs and details";
 "Discreet mode is on" = "Discreet mode is on";
 "Discreet mode is on. Brief, people and notes are hidden." = "Discreet mode is on. Brief, people and notes are hidden.";
+
+/* Calendar refresh recovery */
+"Couldn’t refresh your calendar" = "Couldn’t refresh your calendar";
+"Try refreshing again, or open Calendar to check your events." = "Try refreshing again, or open Calendar to check your events.";

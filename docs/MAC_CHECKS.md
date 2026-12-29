@@ -115,6 +115,16 @@ contributor's own checks.
 - [ ] A badge-only calendar gets no notification, card or start alert.
 - [ ] Light and dark menu bars; Preferences > Alerts matches the canvas.
 
+## PEEK-AUD-09: agenda refresh and footer controls
+
+- [ ] In a clean macOS account, check initial refresh, an empty authorized
+      calendar, permission denial, and recovery after granting Full Access.
+- [ ] Confirm failed refresh displays its retry action and never shows the
+      success check mark. If the live store cannot be made to fail safely, use
+      the fake-store integration test as evidence for that branch.
+- [ ] Check the footer with pointer and keyboard in light and dark. Confirm
+      the full 24-point target activates each button and focus stays visible.
+
 ## PEEK-290: loopback links (1.17.0)
 
 - [ ] A context file with an event link `http://localhost:4242/` and a day link

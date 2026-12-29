@@ -15,5 +15,8 @@ Clarifications that do not change the decision are added as dated amendments.
 | [0006](0006-local-diagnostics.md) | Local diagnostics without meeting content | Accepted |
 | [0007](0007-demo-mode.md) | Demo mode with fictional data, outside distribution builds | Accepted |
 
+| [0008](0008-loopback-http-context-links.md) | Loopback HTTP context links | Accepted |
+| [0009](0009-calendar-refresh-state.md) | Distinguish calendar refresh failure from an empty agenda | Accepted |
+
 New records take the next number and start from this outline: title, status,
 date, roadmap IDs, Context, Decision, Consequences.

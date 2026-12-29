@@ -53,6 +53,10 @@ struct MenuBarView: View {
         calendarManager.showMonthCalendar && calendarManager.hasCalendarAccess
     }
 
+    private var refreshFailed: Bool {
+        calendarManager.hasCalendarAccess && calendarManager.refreshState == .failed
+    }
+
     /// A chosen day other than today replaces the upcoming list with that day's agenda.
     private var chosenOtherDay: Date? {
         guard let selectedDay, !Calendar.current.isDateInToday(selectedDay) else { return nil }
@@ -130,7 +134,7 @@ struct MenuBarView: View {
 
     private var calendarPage: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if let detailEvent {
+            if let detailEvent, calendarManager.hasCalendarAccess {
                 MeetingPage(
                     event: detailEvent,
                     worldClockZones: calendarManager.worldClockZones,
@@ -147,7 +151,7 @@ struct MenuBarView: View {
                 if showsMonth {
                     MonthCalendarView(
                         grid: monthGrid,
-                        eventDays: eventDays,
+                        eventDays: refreshFailed ? [] : eventDays,
                         selectedDay: selectedDay,
                         onSelectDay: selectDay
                     )
@@ -155,16 +159,26 @@ struct MenuBarView: View {
 
                 Divider().overlay(PeekColor.hairline)
 
-                if chosenOtherDay == nil, calendarManager.showDayPriorities, !discreetMode.isActive {
-                    DayPrioritiesBlock()
-                }
-
-                if let day = chosenOtherDay {
-                    dayAgenda(for: day)
-                } else if calendarManager.upcomingEvents.isEmpty && finishedToday.isEmpty {
+                if !calendarManager.hasCalendarAccess {
                     emptyState
+                } else if refreshFailed {
+                    refreshErrorState
+                } else if calendarManager.refreshState == .loading {
+                    ProgressView(NSLocalizedString("Refreshing…", comment: "Initial calendar refresh"))
+                        .padding(PeekSpacing.huge)
+                        .frame(maxWidth: .infinity)
                 } else {
-                    eventList
+                    if chosenOtherDay == nil, calendarManager.showDayPriorities, !discreetMode.isActive {
+                        DayPrioritiesBlock()
+                    }
+
+                    if let day = chosenOtherDay {
+                        dayAgenda(for: day)
+                    } else if calendarManager.upcomingEvents.isEmpty && finishedToday.isEmpty {
+                        emptyState
+                    } else {
+                        eventList
+                    }
                 }
             }
 
@@ -180,10 +194,26 @@ struct MenuBarView: View {
             }
         }
         .onChange(of: calendarManager.upcomingEvents.map(\.eventIdentifier)) { _ in
+            guard calendarManager.refreshState == .ready else { return }
             reloadEventDays()
             reloadTodayEvents()
             if let day = chosenOtherDay {
                 reloadDayEvents(for: day)
+            }
+        }
+        .onChange(of: calendarManager.refreshState) { state in
+            if state == .ready, calendarManager.upcomingEvents.isEmpty {
+                reloadEventDays()
+                reloadTodayEvents()
+                if let day = chosenOtherDay { reloadDayEvents(for: day) }
+            }
+        }
+        .onChange(of: calendarManager.hasCalendarAccess) { hasAccess in
+            if !hasAccess {
+                detailEvent = nil
+                dayEvents = []
+                todayEvents = []
+                eventDays = []
             }
         }
     }
@@ -208,7 +238,7 @@ struct MenuBarView: View {
     }
 
     private var headerSubtitle: String {
-        guard calendarManager.hasCalendarAccess else {
+        guard calendarManager.hasCalendarAccess, calendarManager.refreshState == .ready else {
             return Self.headerDayFormatter.string(from: Date()).capitalized
         }
         if showsMonth {
@@ -421,6 +451,29 @@ struct MenuBarView: View {
 
     // MARK: - Empty / no-access states
 
+    private var refreshErrorState: some View {
+        VStack(spacing: PeekSpacing.md) {
+            PeekIconTile(systemName: "calendar.badge.exclamationmark", tone: .urgent)
+            Text(NSLocalizedString("Couldn’t refresh your calendar", comment: "Failed calendar refresh title"))
+                .font(PeekFont.title)
+                .foregroundColor(PeekColor.ink)
+                .multilineTextAlignment(.center)
+                .accessibilityAddTraits(.isHeader)
+            Text(NSLocalizedString("Try refreshing again, or open Calendar to check your events.", comment: "Calendar refresh recovery guidance"))
+                .font(PeekFont.bodyMeta)
+                .foregroundColor(PeekColor.secondaryText)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: PeekMetrics.emptyTextMaxWidth)
+            Button(NSLocalizedString("Try again", comment: "Retry calendar refresh"), action: performRefresh)
+                .buttonStyle(PrimaryButtonStyle())
+                .disabled(isRefreshing)
+        }
+        .padding(PeekSpacing.huge)
+        .frame(maxWidth: .infinity)
+        .background(PeekColor.canvas)
+    }
+
     private var emptyState: some View {
         let hasAccess = calendarManager.hasCalendarAccess
         return VStack(spacing: PeekSpacing.md) {
@@ -562,7 +615,7 @@ struct MenuBarView: View {
     }
 
     private func performRefresh() {
-        guard !isRefreshing else { return }
+        guard !isRefreshing, calendarManager.hasCalendarAccess else { return }
 
         isRefreshing = true
         showRefreshConfirmation = false
@@ -570,13 +623,14 @@ struct MenuBarView: View {
 
         calendarManager.fetchNextEvent { event in
             refreshStatusBar?(event)
-            reloadTodayEvents()
+            let succeeded = calendarManager.refreshState == .ready
+            if succeeded { reloadTodayEvents() }
 
             let elapsed = Date().timeIntervalSince(startTime)
             let delay = max(0, refreshFeedbackMinDuration - elapsed)
             DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
                 isRefreshing = false
-                showRefreshConfirmation = true
+                showRefreshConfirmation = succeeded && calendarManager.refreshState == .ready
 
                 DispatchQueue.main.asyncAfter(deadline: .now() + refreshConfirmationDuration) {
                     showRefreshConfirmation = false
@@ -928,7 +982,7 @@ struct CompactEventRow: View {
                 .foregroundColor(PeekColor.secondaryText)
                 .monospacedDigit()
                 .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                .minimumScaleFactor(PeekMetrics.calendarTimeMinimumScale)
                 .frame(width: PeekMetrics.rowTimeWidth, alignment: .leading)
 
             Circle()

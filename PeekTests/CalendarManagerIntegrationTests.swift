@@ -113,6 +113,32 @@ final class CalendarManagerIntegrationTests: XCTestCase {
 
     // MARK: - Refresh
 
+    func testCalendarRefreshFailureIsDistinctFromEmptyAgendaAndClearsOnRetry() {
+        eventStore.addCalendar(title: "Work")
+        eventStore.eventsError = NSError(domain: "PeekTests", code: 1)
+        calendarManager.hasCalendarAccess = true
+
+        let failed = expectation(description: "calendar refresh failed")
+        calendarManager.fetchNextEvent { event in
+            XCTAssertNil(event)
+            XCTAssertTrue(self.calendarManager.upcomingEvents.isEmpty)
+            XCTAssertEqual(self.calendarManager.refreshState, .failed)
+            failed.fulfill()
+        }
+        XCTAssertEqual(calendarManager.refreshState, .loading)
+        wait(for: [failed], timeout: 1)
+
+        eventStore.eventsError = nil
+        let recovered = expectation(description: "calendar refresh succeeded with an empty agenda")
+        calendarManager.fetchNextEvent { event in
+            XCTAssertNil(event)
+            XCTAssertTrue(self.calendarManager.upcomingEvents.isEmpty)
+            XCTAssertEqual(self.calendarManager.refreshState, .ready)
+            recovered.fulfill()
+        }
+        wait(for: [recovered], timeout: 1)
+    }
+
     func testFetchNextEventReturnsNextEventFromFakeStore() {
         let calendar = eventStore.addCalendar(title: "Work")
         let now = Date()

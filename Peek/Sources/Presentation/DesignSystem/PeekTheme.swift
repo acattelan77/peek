@@ -375,6 +375,7 @@ enum PeekMetrics {
     static let compactRowInsets = EdgeInsets(top: 8, leading: 10, bottom: 8, trailing: 10)
     static let compactRowGap: CGFloat = 10
     static let rowTimeWidth: CGFloat = 44
+    static let calendarTimeMinimumScale: CGFloat = 0.8
     static let finishedRowOpacity: Double = 0.55
     static let nextCardInsets = EdgeInsets(top: 11, leading: 14, bottom: 12, trailing: 12)
     static let nextCardRailInset: CGFloat = 10
@@ -398,7 +399,7 @@ enum PeekMetrics {
     static let calendarDot: CGFloat = 8
     static let emptyTile: CGFloat = 52
     static let emptyTextMaxWidth: CGFloat = 230
-    static let toolbarButton: CGFloat = 18
+    static let toolbarButton: CGFloat = 24
 
     // Month view (PEEK-201)
     static let monthDayCellHeight: CGFloat = 32

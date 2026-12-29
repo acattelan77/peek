@@ -310,3 +310,7 @@
 "Discreet mode: hide briefs and details" = "Modalità discreta: nascondi brief e dettagli";
 "Discreet mode is on" = "Modalità discreta attiva";
 "Discreet mode is on. Brief, people and notes are hidden." = "Modalità discreta attiva. Brief, persone e note sono nascosti.";
+
+/* Calendar refresh recovery */
+"Couldn’t refresh your calendar" = "Impossibile aggiornare il calendario";
+"Try refreshing again, or open Calendar to check your events." = "Riprova oppure apri Calendario per controllare i tuoi eventi.";
