@@ -314,3 +314,5 @@
 /* Calendar refresh recovery */
 "Couldn’t refresh your calendar" = "Couldn’t refresh your calendar";
 "Try refreshing again, or open Calendar to check your events." = "Try refreshing again, or open Calendar to check your events.";
+
+"Claude is unavailable in demo mode." = "Claude is unavailable in demo mode.";

@@ -1,4 +1,5 @@
 #if DEBUG || PEEK_DEMO
+import EventKit
 import Foundation
 
 /// Demo mode (ADR 0007): Peek shows the fictional `DemoScenario` instead of
@@ -8,13 +9,22 @@ import Foundation
 /// untouched. Compiled only into Debug and test installer builds.
 enum DemoMode {
     static let environmentKey = "PEEK_DEMO"
+    static let notificationsKey = "PEEK_DEMO_NOTIFICATIONS"
     /// Demo mode keeps its calendar, alert and menu-bar settings, mutes and
     /// hidden events here, apart from the user's own. `check-app-bundle.sh
     /// --distribution` looks for this name to prove a build has no demo mode.
     static let defaultsSuiteName = "com.peek.app.demo-mode"
 
     static func isRequested(_ environment: [String: String] = ProcessInfo.processInfo.environment) -> Bool {
-        guard let value = environment[environmentKey]?.trimmingCharacters(in: .whitespaces).lowercased() else { return false }
+        isEnabled(environment[environmentKey])
+    }
+
+    static func usesSystemNotifications(_ environment: [String: String] = ProcessInfo.processInfo.environment) -> Bool {
+        isRequested(environment) && isEnabled(environment[notificationsKey])
+    }
+
+    private static func isEnabled(_ setting: String?) -> Bool {
+        guard let value = setting?.trimmingCharacters(in: .whitespaces).lowercased() else { return false }
         return ["1", "true", "yes"].contains(value)
     }
 
@@ -26,6 +36,21 @@ enum DemoMode {
             "notificationsEnabled": true
         ])
         return defaults
+    }
+}
+
+/// Demo alert visuals still run while the notification queue stays untouched.
+final class DemoNotificationScheduler: NotificationScheduling {
+    func requestPermission(completion: @escaping (Bool) -> Void) { completion(true) }
+    func checkPermission(completion: @escaping (Bool) -> Void) { completion(true) }
+    func clearAllPendingNotifications() {}
+
+    func scheduleNotifications(
+        for events: [EKEvent],
+        timing: NotificationTiming,
+        completion: @escaping (NotificationSchedulingResult) -> Void
+    ) {
+        completion(.disabled)
     }
 }
 #endif

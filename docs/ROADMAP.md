@@ -41,6 +41,8 @@ first TestFlight round. See "Release path" below.
   owner. See [the workstream](workstreams/audit-checks.md).
 * **PEEK-AUD-09 — Active:** show calendar refresh failure and recovery, and
   verify native control targets. See [the workstream](workstreams/audit-calendar.md).
+* **PEEK-AUD-10 — Active:** isolate the demo and record native-app verification.
+  See [the workstream](workstreams/audit-demo.md).
 
 ## Release path
 

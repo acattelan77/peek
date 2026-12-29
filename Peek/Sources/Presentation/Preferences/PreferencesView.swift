@@ -19,7 +19,7 @@ struct PreferencesView: View {
         self.calendarManager = calendarManager
         self.launchAtLoginController = launchAtLoginController
         self.onDone = onDone
-        _launchAtLogin = State(initialValue: launchAtLoginController.currentValue)
+        _launchAtLogin = State(initialValue: !calendarManager.usesDemoData && launchAtLoginController.currentValue)
     }
 
     private var availableCalendars: [EKCalendar] {
@@ -360,7 +360,7 @@ struct GeneralTab: View {
     @State private var apiKeyMessage: String?
     @State private var diagnosticsMessage: String?
     @State private var diagnosticsFailed = false
-    @State private var hasAPIKey = AnthropicKeyStore.hasKey
+    @State private var hasAPIKey = false
 
     private var launchAtLoginBinding: Binding<Bool> {
         Binding(
@@ -519,6 +519,7 @@ struct GeneralTab: View {
                             subtitle: NSLocalizedString("Match attendees with your Contacts for role and company. Stays on your Mac.", comment: "Contacts enrichment subtitle")
                         ) {
                             switchToggle(contactsContextBinding, label: NSLocalizedString("Show who you're meeting", comment: "Contacts enrichment toggle"))
+                                .disabled(calendarManager.usesDemoData)
                         }
                         if let contactsStatusMessage = calendarManager.contactsStatusMessage {
                             rowFootnote(contactsStatusMessage, isError: true)
@@ -542,6 +543,7 @@ struct GeneralTab: View {
                                 }
                                 .buttonStyle(SecondaryFillButtonStyle())
                             }
+                            .disabled(calendarManager.usesDemoData)
                         }
                         if let contextFolderStatusMessage = calendarManager.contextFolderStatusMessage {
                             rowFootnote(contextFolderStatusMessage, isError: false)
@@ -556,7 +558,10 @@ struct GeneralTab: View {
                             }
                         }
                     }
-                    .onAppear { calendarManager.refreshContextFolderState() }
+                    .onAppear {
+                        calendarManager.refreshContextFolderState()
+                        hasAPIKey = briefService.supportedEngines.contains(.cloud) && AnthropicKeyStore.hasKey
+                    }
 
 
                     // Meeting brief
@@ -571,7 +576,7 @@ struct GeneralTab: View {
                             RowDivider()
                             SettingRow(NSLocalizedString("Written by", comment: "Brief engine setting")) {
                                 Picker("", selection: briefEngineBinding) {
-                                    ForEach(MeetingBriefService.EngineChoice.allCases, id: \.self) { Text($0.displayName).tag($0) }
+                                    ForEach(briefService.supportedEngines, id: \.self) { Text($0.displayName).tag($0) }
                                 }
                                 .labelsHidden()
                                 .frame(width: PeekMetrics.pickerWide)
@@ -662,9 +667,11 @@ struct GeneralTab: View {
                 }
                 if section == .general {
                     // Launch at login (ungrouped card)
-                    InsetCard {
-                        SettingRow(NSLocalizedString("Launch at login", comment: "Launch at login toggle")) {
-                            switchToggle(launchAtLoginBinding, label: NSLocalizedString("Launch at login", comment: "Launch at login toggle"))
+                    if !calendarManager.usesDemoData {
+                        InsetCard {
+                            SettingRow(NSLocalizedString("Launch at login", comment: "Launch at login toggle")) {
+                                switchToggle(launchAtLoginBinding, label: NSLocalizedString("Launch at login", comment: "Launch at login toggle"))
+                            }
                         }
                     }
                     if let launchAtLoginErrorMessage {
@@ -861,6 +868,7 @@ struct GeneralTab: View {
     }
 
     private func saveAPIKey() {
+        guard briefService.supportedEngines.contains(.cloud) else { return }
         if AnthropicKeyStore.save(apiKeyDraft) {
             apiKeyDraft = ""
             apiKeyMessage = nil

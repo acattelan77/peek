@@ -17,6 +17,13 @@ file grows past about 300 lines, move the oldest minor versions there.
   commits' authors and messages. `AGENTS.md` and the pull-request template say
   how to comply.
 
+## 1.17.2 - 2026-12-29
+
+### Fixed
+
+- Demo mode keeps briefs and settings separate, avoids live credentials and
+  external links, and leaves pending reminders alone by default.
+
 ## 1.17.1 - 2026-12-29
 
 ### Fixed

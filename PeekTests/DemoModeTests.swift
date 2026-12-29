@@ -27,6 +27,27 @@ final class DemoModeTests: XCTestCase {
         XCTAssertTrue(DemoMode.isRequested(["PEEK_DEMO": "true"]))
     }
 
+    func testDemoUsesSystemNotificationsOnlyWhenExplicitlyRequested() {
+        XCTAssertFalse(DemoMode.usesSystemNotifications(["PEEK_DEMO": "1"]))
+        XCTAssertFalse(DemoMode.usesSystemNotifications(["PEEK_DEMO_NOTIFICATIONS": "1"]))
+        XCTAssertTrue(DemoMode.usesSystemNotifications(["PEEK_DEMO": "1", "PEEK_DEMO_NOTIFICATIONS": "1"]))
+    }
+
+    func testDemoBriefsNeverSelectCloudEvenWithPreviouslyStoredConsent() {
+        let (defaults, name) = TestDefaults.make("demo-briefs")
+        defer { TestDefaults.remove(name) }
+        defaults.set(MeetingBriefService.EngineChoice.cloud.rawValue, forKey: MeetingBriefService.Keys.engine)
+        defaults.set(MeetingBriefService.currentCloudConsentVersion, forKey: MeetingBriefService.Keys.cloudConsentVersion)
+
+        let service = AppEnvironment.makeBriefService(isolatedDefaults: defaults)
+        service.setEngine(.cloud, consented: true)
+
+        XCTAssertEqual(service.supportedEngines, [.onDevice])
+        XCTAssertEqual(service.engineChoice, .onDevice)
+        XCTAssertFalse(service.availability(of: .cloud).isAvailable)
+        XCTAssertTrue(service.briefs.isEmpty)
+    }
+
     func testDemoSettingsStartPastOnboardingAndStayApart() throws {
         let (_, name) = TestDefaults.make("demo")
         defer { TestDefaults.remove(name) }
@@ -163,6 +184,21 @@ final class DemoModeTests: XCTestCase {
         for calendar in store.storedCalendars {
             XCTAssertTrue(manager.isCalendarEnabled(calendar.calendarIdentifier))
         }
+    }
+
+    func testDemoCalendarIgnoresSavedContactsPreference() {
+        let (defaults, name) = TestDefaults.make("demo-contacts")
+        defer { TestDefaults.remove(name) }
+        defaults.set(true, forKey: MeetingContextProvider.useContactsKey)
+        let manager = CalendarManager(
+            eventStore: DemoCalendarEventStore(scenario: scenario),
+            preferencesStore: defaults,
+            usesDemoData: true
+        )
+
+        manager.setContactsContext(enabled: true)
+
+        XCTAssertFalse(manager.meetingContextUsesContacts)
     }
 }
 #endif

@@ -270,6 +270,7 @@ enum MeetingLinkOpener {
     }
 
     static func open(_ url: URL) {
+        guard !AppEnvironment.usesDemoData else { return }
         let target = destination(
             for: url,
             preferNativeApp: prefersNativeApp(),
@@ -287,7 +288,7 @@ enum MeetingLinkOpener {
 enum ContextLinkOpener {
     @discardableResult
     static func open(_ url: URL, workspace: NSWorkspace = .shared) -> Bool {
-        guard ContextLinkPolicy.isAllowed(url) else { return false }
+        guard !AppEnvironment.usesDemoData, ContextLinkPolicy.isAllowed(url) else { return false }
         return workspace.open(url)
     }
 }

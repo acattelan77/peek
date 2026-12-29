@@ -11,16 +11,9 @@ artifact of the "Test installer" workflow) unless a section says otherwise.
 Use fictional or test events where you can, and never paste real meeting
 content into an issue or pull request.
 
-**Demo mode (1.16.8, test installer only).** Quit Peek, then run
-`PEEK_DEMO=1 /Applications/Peek.app/Contents/MacOS/Peek` in Terminal. Peek
-shows fictional calendars, people and a context file, timed from launch: a
-meeting in progress, "Renewal call with Northwind" in 3 minutes (people,
-context, brief from the file), "Team weekly sync" in 12 minutes (Teams link),
-lunch, a candidate interview with Zoom boilerplate in its notes, a declined
-town hall, "Board prep" on two calendars, all-day events, events across the
-month and today's priorities. Relaunch to reset the times; quit and open Peek
-normally to leave. It cannot cover Calendar or Contacts permissions, Contacts
-matching, `--export` and real screen sharing: use real or test events there.
+For fictional data, follow the [native verify procedure](../.claude/skills/verify/SKILL.md).
+It covers demo startup, fixture screenshots, clean-account system notification
+testing, and which live paths still need separate verification.
 
 Pending since: 1.6.0 to 1.16.8 (2026-11-23 to 2026-12-05). The owner has not
 recorded any check as passed yet; the ticked PEEK-282 boxes are the
@@ -253,6 +246,17 @@ hardware configurations.
 - [ ] `log show --last 10m --predicate 'subsystem == "com.peek.app"' --info`
       shows no `scheduled result=failed`; if one appears, the `failed reason=…`
       line next to it names the cause.
+
+## PEEK-AUD-10: isolated demo
+
+- [ ] In a clean Mac account, confirm the normal demo launch can show the
+      heads-up and start alerts without requesting notification authorization.
+- [ ] In demo Preferences, verify the brief engine is on-device, Contacts and
+      context controls are disabled, and launch at login is absent.
+- [ ] Verify demo links stay in Peek. Quit and reopen normally and confirm the
+      original app settings, context folder, and credentials are available.
+- [ ] Capture the fictional-state accessibility and visual matrix using the
+      native verify procedure. Record any differences from the approved design.
 
 ## PEEK-288: demo mode (1.16.8)
 
