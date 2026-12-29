@@ -12,22 +12,20 @@ Process rules (claiming work, invariants, versioning, hand-off) are in
   optional.
 * Python 3 for the localization check.
 
-There are no third-party dependencies and no package manager.
+The app has no third-party dependencies or package manager.
 
 ## Build and test
 
 ```bash
-bash scripts/check-version.sh
-bash scripts/check-design-tokens.sh
-python3 scripts/check-localization.py
-python3 scripts/check-personal-data.py
-
-xcodebuild -scheme Peek -configuration Debug -derivedDataPath ./build \
-  CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
-
-xcodebuild -scheme Peek -destination "platform=macOS" -derivedDataPath ./build \
-  CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" test
+bash scripts/check.sh
+bash scripts/check.sh --static  # Linux or a quick source-only pass
 ```
+
+With a base ref, the same command checks new commit metadata, whitespace and
+the version bump. For example, use `bash scripts/check.sh --static origin/main`
+when that ref is available. If the cloud checkout lacks it, use the verified
+base SHA. The full command needs Xcode and verifies the unsigned test host's app
+bundle after XCTest.
 
 The test action is pinned to en-US, so string assertions pass on a Mac set to
 another language.
@@ -36,6 +34,7 @@ another language.
 
 | Script | Purpose | Where it runs |
 | --- | --- | --- |
+| `check.sh [--static] [base [head]]` | Source checks, unsigned macOS build and tests, and bundle check | CI, locally, source checks on Linux |
 | `check-version.sh` | Version metadata is valid and lives only in `Configuration/Version.xcconfig` | CI, locally, Linux |
 | `check-version-bump.sh <base>` | Release-relevant changes raise the build number | CI |
 | `bump-version.sh <level>` | Raise the version (`major`, `minor`, `patch`, `build`, or `X.Y.Z`) | Locally |
@@ -55,8 +54,9 @@ Local outputs go to `build/` and `artifacts/`, which are ignored.
 
 | Workflow | Trigger | What it does |
 | --- | --- | --- |
-| `ci.yml` (`build-and-test`) | Every pull request and push to `main` | Version, version-bump, token and localization checks; unsigned build; bundle check; tests. The required gate. |
-| `test-installer.yml` | Push to `main`, or manual for any branch | Ad-hoc signed DMG as the `Peek-test-installer` artifact for 30 days. Not notarized; not a release. |
+| `ci.yml` (`build-and-test`) | Every pull request and push to `main` | Runs `scripts/check.sh` with the event's base and head. Require this check in the `main` ruleset. |
+| `ci.yml` (`secret-scan`) | Every pull request and push to `main` | Gitleaks scans the checked-out tree and its reachable Git history. Output is redacted. Require this check as well. |
+| `test-installer.yml` | Push to `main`, manual, or a PR changing the installer workflow | Ad-hoc signed DMG as the `Peek-test-installer` artifact for 30 days. Not notarized; not a release. |
 | `release.yml` | `v*` tag, or manual | Developer ID signed, notarized DMG and a GitHub Release. Secrets are not configured yet. |
 | `app-store.yml` | Manual only | App Store package and optional TestFlight upload. Secrets are not configured yet. |
 
@@ -64,7 +64,7 @@ The repository was recreated on 2026-11-25 with a cleaned history. CI rejects
 any branch that still contains the old history, so work from an older clone must
 be re-applied on a fresh clone.
 
-All jobs run on `macos-latest`. GitHub's hosted `macos-13` runner was retired,
+Apple builds and tests run on `macos-latest`. Gitleaks runs on Linux. GitHub's hosted `macos-13` runner was retired,
 so macOS 13 compatibility needs real hardware (PEEK-AUD-07).
 
 ## Adding code
@@ -125,3 +125,10 @@ the version is bumped when required, with a changelog entry; no secrets,
 personal data, derived data or artifacts are committed; strings are localized;
 new side effects have a protocol boundary; roadmap, Mac checks and ADRs are
 updated when scope changes.
+
+
+For a GitHub merge, enable **Keep my email addresses private** under the
+merger's GitHub email settings. The PR check inspects the branch commits. The
+check on `main` also sees the merge commit GitHub creates. If it reports a
+non-noreply address, correct the GitHub setting and run CI on the next approved
+merge. Keep the existing check and handle any historical exposure privately.

@@ -6,15 +6,19 @@ on:
       - main
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   build-and-test:
     runs-on: macos-latest
     timeout-minutes: 30
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Reject branches based on the pre-2026-11-25 history
         # The repository was recreated with a cleaned history on 2026-11-25.
@@ -25,48 +29,32 @@ jobs:
             exit 1
           fi
 
-      - name: Check for personal data
-        # The repository is public. Scans tracked files and, for a pull request
-        # or a push, the author, committer and message of each new commit.
+      - name: Run Peek checks (includes unsigned macOS build and tests)
         env:
           PERSONAL_DATA_DENYLIST: ${{ secrets.PERSONAL_DATA_DENYLIST }}
           BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
-          # GitHub's temporary merge commit for a pull request is not checked: it is
-          # never pushed, and its author is set by GitHub.
+          # Skip GitHub’s synthetic merge commit. The real merge is checked on push.
           HEAD_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+        run: bash scripts/check.sh "$BASE_SHA" "$HEAD_SHA"
+
+  secret-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Scan tracked files and Git history
         run: |
-          if [ -n "$BASE_SHA" ] && [ "$BASE_SHA" != "0000000000000000000000000000000000000000" ]; then
-            python3 ./scripts/check-personal-data.py --commits "$BASE_SHA" --head "$HEAD_SHA"
-          else
-            python3 ./scripts/check-personal-data.py
-          fi
-
-      - name: Validate version metadata
-        run: ./scripts/check-version.sh
-
-      - name: Check design-system tokens
-        run: ./scripts/check-design-tokens.sh
-
-      - name: Check localization tables
-        run: python3 ./scripts/check-localization.py
-
-      - name: Validate release-relevant version bump
-        if: github.event_name == 'pull_request'
-        run: ./scripts/check-version-bump.sh "${{ github.event.pull_request.base.sha }}"
-
-      - name: Validate release-relevant version bump on push
-        if: github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000'
-        run: ./scripts/check-version-bump.sh "${{ github.event.before }}"
-
-      - name: Build (unsigned)
-        run: |
-          xcodebuild -scheme "Peek" -configuration Debug -derivedDataPath ./build \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
-
-      - name: Check App Store bundle requirements
-        run: ./scripts/check-app-bundle.sh build/Build/Products/Debug/Peek.app
-
-      - name: Test (unsigned)
-        run: |
-          xcodebuild -scheme "Peek" -destination "platform=macOS" -derivedDataPath ./build \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" test
+          set -euo pipefail
+          archive="$RUNNER_TEMP/gitleaks.tar.gz"
+          curl --fail --silent --show-error --location \
+            https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz \
+            --output "$archive"
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $archive" | sha256sum --check
+          tar -xzf "$archive" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" dir --redact=100 --no-banner .
+          "$RUNNER_TEMP/gitleaks" git --redact=100 --no-banner --log-opts=HEAD .

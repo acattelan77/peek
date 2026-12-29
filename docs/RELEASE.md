@@ -29,9 +29,15 @@ Mac App Store builds use `scripts/app-store.sh` and the manual
 TestFlight plan are in `docs/APP_STORE.md`. The rest of this section covers the
 Developer ID DMG.
 
-The `release.yml` GitHub Actions workflow produces a Developer ID-signed, notarized, stapled DMG whenever a `v*` tag is pushed.
+The owner configures the GitHub environment `developer-id-release` with a
+required reviewer and deployment rules for `main` and authorized `v*` tags.
+Store the signing credentials as environment secrets and set the environment
+variable `PEEK_RELEASE_ENABLED=true` after the protections are in place.
+A manual run from `main` produces a verification artifact. A tag that matches
+the app version and points to a commit on `main` also creates a GitHub Release.
+Both require successful push CI for the exact commit.
 
-Required repository secrets:
+Required environment secrets:
 
 - `APPLE_DEVELOPER_ID_CERTIFICATE` — base64-encoded Developer ID Application `.p12`.
 - `APPLE_DEVELOPER_ID_CERTIFICATE_PASSWORD` — password for the `.p12`.
@@ -43,14 +49,14 @@ Required repository secrets:
 
 The workflow performs the following steps:
 
-1. Validates version metadata with `scripts/check-version.sh`.
+1. Checks the candidate commit against CI and validates version metadata with `scripts/check-version.sh`.
 2. Imports the Developer ID certificate into a temporary keychain.
 3. Runs `scripts/release.sh` to build a signed Release app, verify its strict
    signature and entitlements, package a DMG, submit it for notarization,
    staple the ticket, and verify the final mounted DMG with Gatekeeper.
 4. Uploads the verified DMG as a workflow artifact; the job log is the
    accompanying signature/notarization/Gatekeeper evidence.
-5. Creates a GitHub Release and attaches the DMG.
+5. For an authorized tag, creates a GitHub Release and attaches the DMG.
 
 To create a release locally, ensure the secrets above are exported as environment variables and run:
 

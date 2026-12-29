@@ -9,6 +9,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SOURCES = os.path.join(ROOT, "Peek", "Sources")
 RESOURCES = os.path.join(ROOT, "Peek", "Resources")
+SUPPORTED_LANGUAGES = {"de", "en", "es", "fr", "it"}
 LITERAL = r'"((?:[^"\\]|\\.)*)"'
 PATTERNS = [
     re.compile(r"NSLocalizedString\(\s*" + LITERAL),
@@ -41,7 +42,7 @@ def specifiers(value):
     return [re.sub(r"\d+\$", "", s) for s in SPECIFIER.findall(value) if s != "%%"]
 
 
-def check_info_plist():
+def check_info_plist(localizations):
     """Every usage description in Info.plist needs an InfoPlist.strings entry
     in every language, or macOS shows the English prompt."""
     import plistlib
@@ -49,10 +50,8 @@ def check_info_plist():
         info = plistlib.load(handle)
     usage_keys = {k for k in info if k.startswith("NS") and k.endswith("UsageDescription")}
     errors = []
-    for d in sorted(os.listdir(RESOURCES)):
-        if not d.endswith(".lproj"):
-            continue
-        path = os.path.join(RESOURCES, d, "InfoPlist.strings")
+    for language in localizations:
+        path = os.path.join(RESOURCES, language + ".lproj", "InfoPlist.strings")
         rel = os.path.relpath(path, ROOT)
         if not os.path.exists(path):
             errors.append(f"{rel}: missing file")
@@ -65,15 +64,21 @@ def check_info_plist():
 
 def main():
     expected = source_keys()
-    tables = sorted(
-        os.path.join(RESOURCES, d, "Localizable.strings")
-        for d in os.listdir(RESOURCES) if d.endswith(".lproj")
-    )
+    if not expected:
+        print("Localization check failed: no Swift localization keys found.", file=sys.stderr)
+        return 1
+
+    discovered = {d.removesuffix(".lproj") for d in os.listdir(RESOURCES) if d.endswith(".lproj")}
+    languages = sorted(SUPPORTED_LANGUAGES | discovered)
     errors = []
-    for table in tables:
-        text = open(table, encoding="utf-8").read()
-        entries = dict(ENTRY.findall(text))
+    for language in languages:
+        table = os.path.join(RESOURCES, language + ".lproj", "Localizable.strings")
         rel = os.path.relpath(table, ROOT)
+        if not os.path.isfile(table):
+            errors.append(f"{rel}: missing file")
+            continue
+        with open(table, encoding="utf-8") as handle:
+            entries = dict(ENTRY.findall(handle.read()))
         for key in sorted(expected - entries.keys()):
             errors.append(f"{rel}: missing \"{key}\"")
         for key in sorted(entries.keys() - expected):
@@ -83,12 +88,12 @@ def main():
                 errors.append(f"{rel}: empty translation for \"{key}\"")
             elif sorted(specifiers(key)) != sorted(specifiers(value)):
                 errors.append(f"{rel}: format specifiers differ for \"{key}\"")
-    errors += check_info_plist()
+    errors += check_info_plist(languages)
     if errors:
         print("\n".join(errors))
         print(f"Localization check failed: {len(errors)} problem(s).")
         return 1
-    print(f"Localization OK: {len(expected)} keys in {len(tables)} tables.")
+    print(f"Localization OK: {len(expected)} keys in {len(languages)} tables.")
     return 0
 
 

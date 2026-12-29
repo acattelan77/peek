@@ -11,13 +11,24 @@ cd "$(dirname "$0")/.."
 SOURCES="Peek/Sources"
 DESIGN_SYSTEM="Peek/Sources/Presentation/DesignSystem"
 
+sources=$(find "$SOURCES" -type f -name '*.swift' ! -path "$DESIGN_SYSTEM/*" -print)
+if [ -z "$sources" ] || [ ! -f "$DESIGN_SYSTEM/PeekTheme.swift" ]; then
+    echo "error: expected Swift sources and design tokens to inspect" >&2
+    exit 1
+fi
+
 status=0
 
 check() {
     local description="$1"
     local pattern="$2"
     local matches
-    matches=$(grep -rnE --include='*.swift' "$pattern" "$SOURCES" | grep -v "^$DESIGN_SYSTEM/" || true)
+    if matches=$(grep -rnE --include='*.swift' "$pattern" "$SOURCES"); then
+        matches=$(printf '%s\n' "$matches" | sed "\|^$DESIGN_SYSTEM/|d")
+    elif [ "$?" -ne 1 ]; then
+        echo "error: could not scan Swift sources for $description" >&2
+        return 2
+    fi
     if [ -n "$matches" ]; then
         echo "error: $description (use a design-system token):"
         echo "$matches"
