@@ -18,7 +18,7 @@ meeting in progress, "Renewal call with Northwind" in 3 minutes (people,
 context, brief from the file), "Team weekly sync" in 12 minutes (Teams link),
 lunch, a candidate interview with Zoom boilerplate in its notes, a declined
 town hall, "Board prep" on two calendars, all-day events, events across the
-month and today's priorities. Relaunch to reset the times; quit and open Peek
+month. Relaunch to reset the times; quit and open Peek
 normally to leave. It cannot cover Calendar or Contacts permissions, Contacts
 matching, `--export` and real screen sharing: use real or test events there.
 
@@ -117,21 +117,24 @@ contributor's own checks.
 
 ## PEEK-290: loopback links (1.17.0)
 
-- [ ] A context file with an event link `http://localhost:4242/` and a day link
-      `http://127.0.0.1:4242/` shows both buttons; a click opens the default
-      browser on that address from the sandboxed build.
+- [ ] Meeting links to `http://localhost:4242/` and `http://127.0.0.1:4242/`
+      open the default browser on those addresses from the sandboxed build.
 - [ ] `http://example.com` and `http://user@localhost/` links are not shown.
 
-## PEEK-261 to PEEK-264: day priorities and links (1.13.0)
+## PEEK-291: Remove Today’s Priorities (1.17.1)
 
-- [ ] A context file whose `day.date` is today shows three priorities and a link
-      button that opens its `obsidian://` or `https://` target from the sandboxed
-      build.
-- [ ] Yesterday's `day.date` hides the block; meetings keep their context.
+- [ ] On upgrade with an existing context file containing today’s `day`, the
+      popover has no priorities or day links, and Settings > Briefs has no
+      priorities switch. Linked meeting context and its own links still appear.
+
+## PEEK-262 to PEEK-264: meeting context refinements (1.13.0)
+
+- [ ] A meeting’s `obsidian://` and `https://` context links open on click from
+      the sandboxed build.
 - [ ] A meeting with two bullets: the notification and the 2-minute card say "2 to
       prepare".
-- [ ] `file://` and `http://` links are not shown.
-- [ ] A file generated two days ago shows "Context from <date>" and no day block;
+- [ ] `file://` and non-loopback `http://` links are not shown.
+- [ ] A file generated two days ago shows "Context from <date>" on the meeting page;
       Preferences > Briefs shows when it was generated.
 
 ## PEEK-275: local diagnostics (1.13.1)
@@ -166,7 +169,7 @@ contributor's own checks.
 
 ## PEEK-274: discreet mode (1.16.0)
 
-- [ ] ⌃⌥D hides priorities, brief, people and notes; the menu-bar glyph becomes an
+- [ ] ⌃⌥D hides brief, people and notes; the menu-bar glyph becomes an
       eye; pressing again restores them.
 - [ ] Mirroring the display (TV, AirPlay, projector) turns discreet mode on; the
       footer eye turns it off for that session.
@@ -253,7 +256,6 @@ hardware configurations.
 - [ ] The renewal meeting page shows Ada Lovelace (CEO, Northwind) and Charles
       Babbage, the context headline, two points, "Account notes" and no
       "Insecure link".
-- [ ] Today's priorities show three items and the "Plan" and "Day note" links.
 - [ ] Muting or hiding a demo meeting, then reopening Peek normally: your own
       events and settings are unchanged.
 

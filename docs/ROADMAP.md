@@ -67,6 +67,12 @@ last step and is the owner's.
 6. **TestFlight round and submission — owner.** Follow "TestFlight plan" in
    `docs/APP_STORE.md`, then submit for review.
 
+## Active
+
+* **PEEK-291 — Active:** remove Today’s Priorities and the day-only context
+  fields from Peek. See the [workstream](workstreams/remove-day-priorities.md)
+  and [ADR 0009](decisions/0009-remove-day-priorities.md).
+
 ## Shipped, awaiting checks on a Mac
 
 All merged to `main` between 1.6.0 and 1.16.8. Checks in `docs/MAC_CHECKS.md`.
@@ -117,16 +123,14 @@ All merged to `main` between 1.6.0 and 1.16.8. Checks in `docs/MAC_CHECKS.md`.
   bar.
 * **PEEK-233 — Shipped:** up to six world clocks and the meeting's time in them.
 
-**Day priorities and links from the context file (1.13.0)**
+**Meeting context refinements (1.13.0)**
 
-* **PEEK-261 — Shipped:** optional `day` object; today's priorities above the next
-  meeting.
 * **PEEK-262 — Shipped:** `obsidian://` joins `https://` on the context-link
   allowlist; opened only on click.
 * **PEEK-263 — Shipped:** prep count and first point in the notification and the
   2-minute card.
-* **PEEK-264 — Shipped:** context older than 36 hours hides the day block and is
-  dated on the meeting page.
+* **PEEK-264 — Shipped:** context older than 36 hours is dated on the meeting
+  page.
 
 **Pre-release robustness (1.13.1 to 1.16.8)**
 
