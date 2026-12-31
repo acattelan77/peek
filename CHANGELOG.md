@@ -17,6 +17,13 @@ file grows past about 300 lines, move the oldest minor versions there.
   commits' authors and messages. `AGENTS.md` and the pull-request template say
   how to comply.
 
+## 1.17.3
+
+### Fixed
+
+- A failed calendar refresh shows a retry action instead of an empty agenda.
+- The popover footer buttons have larger pointer targets.
+
 ## 1.17.2
 
 ### Changed

@@ -39,6 +39,8 @@ first TestFlight round. See "Release path" below.
 * **PEEK-AUD-08 — Active:** shared checks, workflow security and candidate
   verification. GitHub rules and signing environment configuration need the
   owner. See [the workstream](workstreams/audit-checks.md).
+* **PEEK-AUD-09 — Active:** show calendar refresh failure and recovery, and
+  verify native control targets. See [the workstream](workstreams/audit-calendar.md).
 
 ## Release path
 

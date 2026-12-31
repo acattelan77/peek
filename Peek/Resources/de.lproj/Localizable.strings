@@ -306,3 +306,7 @@
 "Discreet mode: hide briefs and details" = "Diskreter Modus: Briefings und Details ausblenden";
 "Discreet mode is on" = "Diskreter Modus ist an";
 "Discreet mode is on. Brief, people and notes are hidden." = "Diskreter Modus ist an. Briefing, Personen und Notizen sind ausgeblendet.";
+
+/* Calendar refresh recovery */
+"Couldn’t refresh your calendar" = "Kalender konnte nicht aktualisiert werden";
+"Try refreshing again, or open Calendar to check your events." = "Versuche es erneut oder prüfe deine Termine in der Kalender-App.";

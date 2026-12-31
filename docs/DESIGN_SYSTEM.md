@@ -258,6 +258,16 @@ stubs, a lower-right fold, and a bolder next-event slot peeking behind it. Never
 in the asset: macOS controls template tinting for light, dark, selected, and accessibility
 appearances. Only the soon and now pills draw a tinted copy of it.
 
+## Interface copy
+
+- Name the action, for example “Refresh events” instead of “Go.”
+- Distinguish an empty result (“You’re all clear”) from a failed action
+  (“Couldn’t refresh your calendar”).
+- Give the user a next step, for example “Open System Settings” after denial.
+
+Calendar colors supplied by macOS identify the user's calendars. Use the
+semantic design token when a calendar has no color.
+
 ## Visual QA (owner, on a Mac)
 
 - Light, dark, and Increased Contrast in both.
