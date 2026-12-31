@@ -25,7 +25,8 @@ files with a legacy `day` field. See [ADR 0009](../decisions/0009-remove-day-pri
 ## Validation
 
 - Linux: version, design tokens, localization, personal-data and diff checks passed.
-- macOS build and tests run in [GitHub Actions](https://github.com/acattelan77/peek/actions/workflows/ci.yml?query=branch%3Acodex%2Fremove-day-priorities).
+- macOS build and tests run in [CI](https://github.com/acattelan77/peek/actions/runs/52982993810).
+  See [PR checks](https://github.com/acattelan77/peek/pull/24/checks) for the latest run.
 - Physical upgrade check is listed under PEEK-291 in [Mac checks](../MAC_CHECKS.md).
 
 ## Exact next action
