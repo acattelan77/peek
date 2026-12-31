@@ -72,6 +72,8 @@ last step and is the owner's.
 * **PEEK-291 — Active:** remove Today’s Priorities and the day-only context
   fields from Peek. See the [workstream](workstreams/remove-day-priorities.md)
   and [ADR 0009](decisions/0009-remove-day-priorities.md).
+* **PEEK-292 — Active:** popover agenda in time order, opened at the two meetings
+  before the next one. See the [workstream](workstreams/chronological-agenda.md).
 
 ## Shipped, awaiting checks on a Mac
 
