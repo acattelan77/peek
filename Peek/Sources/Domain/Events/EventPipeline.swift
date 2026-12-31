@@ -141,3 +141,62 @@ struct EventPipeline {
         .sorted { ($0.candidateStartDate ?? .distantPast) < ($1.candidateStartDate ?? .distantPast) }
     }
 }
+
+/// The popover's agenda (PEEK-292): today's earlier meetings and the upcoming
+/// events in one list ordered by start. The next meeting keeps its place in time,
+/// and the list opens far enough back to show the meetings just before it.
+struct AgendaTimeline<T: EventCandidate> {
+    struct Entry: Identifiable {
+        let id: String
+        let event: T
+        let startDate: Date
+        /// Position in the upcoming list; nil for a meeting that already started
+        /// and is no longer the next one.
+        let upcomingIndex: Int?
+
+        var isNext: Bool { upcomingIndex == 0 }
+    }
+
+    let entries: [Entry]
+    /// The entry at the top of the list when it opens.
+    let openingID: String?
+
+    /// - Parameters:
+    ///   - today: every visible event of today. Only timed events that already
+    ///     started are added: later ones are left to `upcoming`, which respects the
+    ///     user's event limit.
+    ///   - upcoming: the next event and the ones after it, sorted by start.
+    ///   - previousCount: how many meetings before the next one are in view on open.
+    ///   - id: identifies one occurrence. Occurrences of a series need distinct IDs.
+    static func make(
+        today: [T],
+        upcoming: [T],
+        now: Date,
+        previousCount: Int = 2,
+        id: (T) -> String
+    ) -> AgendaTimeline {
+        let upcomingEntries = upcoming.enumerated().compactMap { index, event in
+            event.candidateStartDate.map {
+                Entry(id: id(event), event: event, startDate: $0, upcomingIndex: index)
+            }
+        }
+        let upcomingIDs = Set(upcomingEntries.map(\.id))
+        let started: [Entry] = today.compactMap { event in
+            guard !event.isAllDay, let start = event.candidateStartDate, start <= now else { return nil }
+            let entryID = id(event)
+            guard !upcomingIDs.contains(entryID) else { return nil }
+            return Entry(id: entryID, event: event, startDate: start, upcomingIndex: nil)
+        }
+        // Equal starts keep their order: started meetings first, then upcoming ones.
+        let entries = (started + upcomingEntries).enumerated()
+            .sorted { ($0.element.startDate, $0.offset) < ($1.element.startDate, $1.offset) }
+            .map(\.element)
+
+        let nextPosition = entries.firstIndex(where: \.isNext) ?? entries.count
+        let openingPosition = max(0, nextPosition - previousCount)
+        return AgendaTimeline(
+            entries: entries,
+            openingID: entries.indices.contains(openingPosition) ? entries[openingPosition].id : nil
+        )
+    }
+}

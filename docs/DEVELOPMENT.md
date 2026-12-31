@@ -57,7 +57,7 @@ Local outputs go to `build/` and `artifacts/`, which are ignored.
 | `ci.yml` (`build-and-test`) | Every pull request and push to `main` | Runs `scripts/check.sh` with the event's base and head. Require this check in the `main` ruleset. |
 | `ci.yml` (`secret-scan`) | Every pull request and push to `main` | Gitleaks scans the checked-out tree and its reachable Git history. Output is redacted. Require this check as well. |
 | `test-installer.yml` | Push to `main`, manual, or a PR changing the installer workflow | Ad-hoc signed DMG as the `Peek-test-installer` artifact for 30 days. Not notarized; not a release. |
-| `release.yml` | `v*` tag, or manual | Developer ID signed, notarized DMG and a GitHub Release. Secrets are not configured yet. |
+| `release.yml` | `v*` tag, or manual | Developer ID signing produces a notarized DMG. For a tag push, a separate job verifies the remote tag and creates the GitHub Release. Secrets are not configured yet. |
 | `app-store.yml` | Manual only | App Store package and optional TestFlight upload. Secrets are not configured yet. |
 
 The repository was recreated on 2026-11-25 with a cleaned history. CI rejects

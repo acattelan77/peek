@@ -305,6 +305,99 @@ final class EventPipelineTests: XCTestCase {
 
         XCTAssertEqual(result, [past, later])
     }
+
+    // MARK: - Agenda timeline (PEEK-292)
+
+    private let agendaNow = Date(timeIntervalSince1970: 1_000_000)
+
+    private func agendaEvent(
+        _ id: String,
+        startsIn minutes: Double,
+        lasting duration: Double = 30,
+        isAllDay: Bool = false
+    ) -> TestEvent {
+        let start = agendaNow.addingTimeInterval(minutes * 60)
+        return TestEvent(
+            id: id,
+            candidateStartDate: start,
+            candidateEndDate: start.addingTimeInterval(duration * 60),
+            isAllDay: isAllDay,
+            candidateTitle: id,
+            candidateNotes: nil,
+            currentUserDeclined: false
+        )
+    }
+
+    private func agenda(today: [TestEvent], upcoming: [TestEvent]) -> AgendaTimeline<TestEvent> {
+        AgendaTimeline.make(today: today, upcoming: upcoming, now: agendaNow) {
+            "\($0.id)|\($0.candidateStartDate?.timeIntervalSince1970 ?? 0)"
+        }
+    }
+
+    private func openingEvent(_ timeline: AgendaTimeline<TestEvent>) -> String? {
+        timeline.entries.first { $0.id == timeline.openingID }?.event.id
+    }
+
+    func testAgendaKeepsTheNextMeetingInTimeOrder() {
+        let finished = agendaEvent("finished", startsIn: -280)
+        let next = agendaEvent("next", startsIn: 48)
+        let later = agendaEvent("later", startsIn: 1_488)
+
+        let timeline = agenda(today: [finished, next], upcoming: [next, later])
+
+        XCTAssertEqual(timeline.entries.map(\.event.id), ["finished", "next", "later"])
+        XCTAssertEqual(timeline.entries.map(\.isNext), [false, true, false])
+        XCTAssertEqual(timeline.entries.map(\.upcomingIndex), [nil, 0, 1])
+        XCTAssertEqual(openingEvent(timeline), "finished")
+    }
+
+    func testAgendaOpensAtTheSecondMeetingBeforeTheNextOne() {
+        let earlier = [-240.0, -180, -120, -60].map { agendaEvent("at\(Int($0))", startsIn: $0) }
+        let next = agendaEvent("next", startsIn: 10)
+
+        let timeline = agenda(today: earlier + [next], upcoming: [next])
+
+        XCTAssertEqual(openingEvent(timeline), "at-120")
+    }
+
+    func testAgendaKeepsAMeetingInProgressBeforeTheNextOne() {
+        let finished = agendaEvent("finished", startsIn: -120)
+        let running = agendaEvent("running", startsIn: -20, lasting: 60)
+        let next = agendaEvent("next", startsIn: 10)
+
+        let timeline = agenda(today: [running, finished, next], upcoming: [next])
+
+        XCTAssertEqual(timeline.entries.map(\.event.id), ["finished", "running", "next"])
+        XCTAssertEqual(openingEvent(timeline), "finished")
+    }
+
+    func testAgendaLeavesOutTodaysAllDayEventsAndEventsPastTheLimit() {
+        let allDay = agendaEvent("all-day", startsIn: -600, lasting: 1_440, isAllDay: true)
+        let next = agendaEvent("next", startsIn: 10)
+        let pastTheLimit = agendaEvent("past-the-limit", startsIn: 90)
+
+        let timeline = agenda(today: [allDay, next, pastTheLimit], upcoming: [next])
+
+        XCTAssertEqual(timeline.entries.map(\.event.id), ["next"])
+        XCTAssertEqual(openingEvent(timeline), "next")
+    }
+
+    func testAgendaKeepsTodaysOccurrenceOfASeriesThatIsAlsoUpcoming() {
+        let finished = agendaEvent("daily", startsIn: -60)
+        let tomorrow = agendaEvent("daily", startsIn: 1_380)
+
+        let timeline = agenda(today: [finished], upcoming: [tomorrow])
+
+        XCTAssertEqual(timeline.entries.map(\.isNext), [false, true])
+        XCTAssertEqual(Set(timeline.entries.map(\.id)).count, 2)
+    }
+
+    func testAgendaWithNothingUpcomingOpensAtTheLastTwoMeetings() {
+        let earlier = [-180.0, -120, -60].map { agendaEvent("at\(Int($0))", startsIn: $0) }
+
+        XCTAssertEqual(openingEvent(agenda(today: earlier, upcoming: [])), "at-120")
+        XCTAssertNil(agenda(today: [], upcoming: []).openingID)
+    }
 }
 
 final class AppDelegateLogicTests: XCTestCase {

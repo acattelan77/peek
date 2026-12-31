@@ -133,13 +133,10 @@ final class DemoModeTests: XCTestCase {
 
     // MARK: Context file
 
-    func testContextFileMatchesTheDemoEventsAndShowsTheDay() throws {
+    func testContextFileMatchesTheDemoEvents() throws {
         let store = DemoCalendarEventStore(scenario: scenario)
         let file = try XCTUnwrap(store.contextFile)
         XCTAssertFalse(file.isStale(now: now))
-        let day = try XCTUnwrap(file.visibleDay(now: now, calendar: calendar))
-        XCTAssertEqual(day.shownPriorities.count, 3)
-        XCTAssertEqual(day.links.count, 2, "https and obsidian links are both allowed")
 
         let renewal = try event("renewal", in: store)
         let (folderDefaults, folderSuite) = TestDefaults.make("demo-folder")

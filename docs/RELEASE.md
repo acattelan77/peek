@@ -33,6 +33,9 @@ The owner configures the GitHub environment `developer-id-release` with a
 required reviewer and deployment rules for `main` and authorized `v*` tags.
 Store the signing credentials as environment secrets and set the environment
 variable `PEEK_RELEASE_ENABLED=true` after the protections are in place.
+Before enabling signing, activate a tag ruleset for `v*` that restricts updates
+and deletions. The tag needs to stay on the signed commit from verification
+through publication.
 A manual run from `main` produces a verification artifact. A tag that matches
 the app version and points to a commit on `main` also creates a GitHub Release.
 Both require successful push CI for the exact commit.
@@ -56,7 +59,11 @@ The workflow performs the following steps:
    staple the ticket, and verify the final mounted DMG with Gatekeeper.
 4. Uploads the verified DMG as a workflow artifact; the job log is the
    accompanying signature/notarization/Gatekeeper evidence.
-5. For an authorized tag, creates a GitHub Release and attaches the DMG.
+5. For an authorized tag, a separate publish job downloads the signed artifact
+   by ID from this run. It verifies the current remote tag resolves to the
+   signed commit and passes `--verify-tag` when creating the GitHub Release.
+   The build job has read-only repository access. Only the publish job has
+   repository write access.
 
 To create a release locally, ensure the secrets above are exported as environment variables and run:
 

@@ -4,7 +4,7 @@ import CoreGraphics
 import Foundation
 
 // PEEK-274: discreet mode. While it is on, Peek shows only times, titles and
-// the join button: briefs, day priorities, notes, attendees, context and
+// the join button: briefs, notes, attendees, context and
 // Obsidian links are hidden, and the full-screen start alert becomes the
 // heads-up card. It turns on by hand (popover footer, global shortcut) or by
 // itself while a display is mirrored.

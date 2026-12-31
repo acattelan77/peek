@@ -1,5 +1,6 @@
 import XCTest
 import EventKit
+import SwiftUI
 @testable import Peek
 
 /// Integration tests for the menu-bar popover and preferences UI states.
@@ -247,6 +248,63 @@ final class MenuBarAndPreferencesIntegrationTests: XCTestCase {
             refreshStatusBar: { _ in }
         )
         XCTAssertNotNil(view)
+    }
+
+    /// PEEK-292: the agenda opens scrolled past the oldest meetings, and opening
+    /// the popover again undoes the user's scrolling.
+    @MainActor
+    func testAgendaOpensScrolledToTheMeetingsBeforeTheNextOne() throws {
+        let work = eventStore.addCalendar(title: "Work")
+        let now = Date()
+        func meeting(_ title: String, _ minutes: Double) -> EKEvent {
+            let start = now.addingTimeInterval(minutes * 60)
+            return eventStore.addEvent(
+                title: title, startDate: start, endDate: start.addingTimeInterval(1_500), calendar: work
+            )
+        }
+        let earlier = (1...6).map { meeting("Earlier \($0)", Double($0 - 7) * 40) }
+        let upcoming = (0...4).map { meeting($0 == 0 ? "Next" : "Later \($0)", 48 + Double($0) * 40) }
+        let timeline = AgendaTimeline.make(
+            today: earlier, upcoming: upcoming, now: now, id: EventPresentation.occurrenceID
+        )
+        func list(openingCount: Int) -> AgendaList {
+            AgendaList(
+                timeline: timeline,
+                calendarManager: calendarManager,
+                openingCount: openingCount,
+                onOpen: { _ in }
+            )
+        }
+        func settle() {
+            RunLoop.main.run(until: Date().addingTimeInterval(0.5))
+        }
+
+        let frame = NSRect(x: 0, y: 0, width: PeekMetrics.popoverWidth, height: PeekMetrics.popoverListMaxHeight)
+        let hosting = NSHostingView(rootView: list(openingCount: 1))
+        let window = NSWindow(contentRect: frame, styleMask: .borderless, backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.contentView = hosting
+        window.orderFrontRegardless()
+        defer { window.close() }
+        settle()
+
+        let scrollView = try XCTUnwrap(Self.firstScrollView(in: hosting))
+        let opening = scrollView.documentVisibleRect.minY
+        XCTAssertGreaterThan(opening, 0)
+
+        scrollView.contentView.scroll(to: .zero)
+        scrollView.reflectScrolledClipView(scrollView.contentView)
+        settle()
+        XCTAssertEqual(scrollView.documentVisibleRect.minY, 0, accuracy: 1)
+
+        hosting.rootView = list(openingCount: 2)
+        settle()
+        XCTAssertEqual(scrollView.documentVisibleRect.minY, opening, accuracy: 1)
+    }
+
+    private static func firstScrollView(in view: NSView) -> NSScrollView? {
+        if let scrollView = view as? NSScrollView { return scrollView }
+        return view.subviews.lazy.compactMap { firstScrollView(in: $0) }.first
     }
 
     func testPreferencesViewInstantiatesWithFakeLaunchController() {

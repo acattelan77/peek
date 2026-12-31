@@ -41,8 +41,8 @@ what changed in each version is in [`CHANGELOG.md`](CHANGELOG.md).
   default.
 * An optional context folder: another local tool you use can write a
   `peek-context.json` file with notes, points to prepare, people and links per
-  meeting, plus the day's priorities. Peek reads it and never writes to it. The
-  format is in [ADR 0004](docs/decisions/0004-meeting-context-file.md).
+  meeting. Peek reads it and never writes to it. The format is in
+  [ADR 0004](docs/decisions/0004-meeting-context-file.md).
 * Discreet mode (⌃⌥D, or automatic while a display is mirrored) hides briefs,
   people, notes and context while you share your screen.
 

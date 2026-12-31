@@ -548,15 +548,6 @@ struct GeneralTab: View {
                         if let contextFolderStatusMessage = calendarManager.contextFolderStatusMessage {
                             rowFootnote(contextFolderStatusMessage, isError: false)
                         }
-                        if calendarManager.contextFolderName != nil {
-                            RowDivider()
-                            SettingRow(
-                                NSLocalizedString("Show day priorities", comment: "Day priorities toggle"),
-                                subtitle: NSLocalizedString("Today's priorities and links from the context file, above the next meeting.", comment: "Day priorities toggle subtitle")
-                            ) {
-                                switchToggle($calendarManager.showDayPriorities, label: NSLocalizedString("Show day priorities", comment: "Day priorities toggle"))
-                            }
-                        }
                     }
                     .onAppear {
                         calendarManager.refreshContextFolderState()
@@ -637,7 +628,7 @@ struct GeneralTab: View {
                     settingsGroup(NSLocalizedString("Screen sharing", comment: "Group label: discreet mode while sharing the screen")) {
                         SettingRow(
                             NSLocalizedString("Discreet mode", comment: "Discreet mode toggle"),
-                            subtitle: NSLocalizedString("Shows only times and titles: no brief, priorities, people or notes. Also in the popover footer.", comment: "Discreet mode toggle subtitle")
+                            subtitle: NSLocalizedString("Shows only times and titles: no brief, people or notes. Also in the popover footer.", comment: "Discreet mode toggle subtitle")
                         ) {
                             switchToggle($discreetMode.isManuallyOn, label: NSLocalizedString("Discreet mode", comment: "Discreet mode toggle"))
                         }
