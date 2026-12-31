@@ -479,7 +479,11 @@ struct MenuBarView: View {
                 performRefresh()
             }
 
-            PeekToolbarButton(systemName: "calendar", help: NSLocalizedString("Open Calendar", comment: "Help text: Open Calendar")) {
+            PeekToolbarButton(
+                systemName: "calendar",
+                help: NSLocalizedString("Open Calendar", comment: "Help text: Open Calendar"),
+                disabled: calendarManager.usesDemoData
+            ) {
                 openCalendarApp()
             }
 
@@ -584,6 +588,7 @@ struct MenuBarView: View {
     }
 
     private func openCalendarApp() {
+        guard !calendarManager.usesDemoData else { return }
         let calendarURL = URL(fileURLWithPath: "/System/Applications/Calendar.app")
         NSWorkspace.shared.openApplication(at: calendarURL, configuration: NSWorkspace.OpenConfiguration())
     }

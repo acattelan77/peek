@@ -12,6 +12,7 @@ class CalendarManager: ObservableObject {
     private static let kLateGraceMinutes = 5
 
     private let eventStore: any CalendarEventStoring
+    let usesDemoData: Bool
     private let fetchQueue = DispatchQueue(label: "Peek.CalendarManager.fetch")
     private var eventStoreChangedObserver: NSObjectProtocol?
     @Published var nextEvent: EKEvent?
@@ -98,10 +99,12 @@ class CalendarManager: ObservableObject {
 
     init(
         eventStore: any CalendarEventStoring = EventKitCalendarEventStore(),
-        preferencesStore: any PreferencesStoring = UserDefaults.standard
+        preferencesStore: any PreferencesStoring = UserDefaults.standard,
+        usesDemoData: Bool = false
     ) {
         self.eventStore = eventStore
         self.defaults = preferencesStore
+        self.usesDemoData = usesDemoData
         loadEnabledCalendars()
         loadPreferences()
     }
@@ -167,7 +170,7 @@ class CalendarManager: ObservableObject {
         interruptOnlyForMeetings = defaults.object(forKey: interruptOnlyForMeetingsKey) as? Bool ?? true
         soonCardEnabled = defaults.object(forKey: soonCardEnabledKey) as? Bool ?? true
         badgeOnlyCalendarIDs = Set(defaults.array(forKey: badgeOnlyCalendarIDsKey) as? [String] ?? [])
-        meetingContextUsesContacts = defaults.bool(forKey: MeetingContextProvider.useContactsKey)
+        meetingContextUsesContacts = !usesDemoData && defaults.bool(forKey: MeetingContextProvider.useContactsKey)
         joinHotkey = defaults.string(forKey: joinHotkeyKey).flatMap(JoinHotkeyOption.init(rawValue:)) ?? .ctrlOptionJ
         statusBarOnlyMeetings = defaults.bool(forKey: statusBarOnlyMeetingsKey)
         statusBarLabelStyle = defaults.string(forKey: statusBarLabelStyleKey).flatMap(StatusBarLabelStyle.init(rawValue:)) ?? .eventTitle
@@ -643,7 +646,7 @@ extension CalendarManager {
     /// for Contacts access the first time; a refusal leaves it off.
     func setContactsContext(enabled: Bool, contacts: SystemContactsDirectory = .shared) {
         contactsStatusMessage = nil
-        guard enabled else {
+        guard enabled, !usesDemoData else {
             meetingContextUsesContacts = false
             return
         }
@@ -671,6 +674,7 @@ extension CalendarManager {
     }
 
     func setContextFolder(_ url: URL, store: ContextFolderStore = .shared) {
+        guard !usesDemoData else { return }
         if store.setFolder(url) {
             refreshContextFolderState(store: store)
         } else {
@@ -682,6 +686,7 @@ extension CalendarManager {
     }
 
     func removeContextFolder(store: ContextFolderStore = .shared) {
+        guard !usesDemoData else { return }
         store.removeFolder()
         refreshContextFolderState(store: store)
     }

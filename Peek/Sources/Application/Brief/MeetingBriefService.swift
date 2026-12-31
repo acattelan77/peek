@@ -5,7 +5,7 @@ import EventKit
 /// folder always wins and calls no model; otherwise the engine the user chose
 /// writes one, automatically shortly before the meeting or on request.
 final class MeetingBriefService: ObservableObject {
-    static let shared = MeetingBriefService()
+    static let shared = AppEnvironment.makeBriefService()
 
     enum Keys {
         static let enabled = "briefEnabled"
@@ -40,14 +40,14 @@ final class MeetingBriefService: ObservableObject {
     private let defaults: UserDefaults
     private let cache: BriefCacheStore
     private let onDevice: BriefEngine
-    private let cloud: BriefEngine
+    private let cloud: BriefEngine?
     private var lastFailure: [String: Date] = [:]
 
     init(
         defaults: UserDefaults = .standard,
         cache: BriefCacheStore = .shared,
         onDevice: BriefEngine = OnDeviceBriefEngine(),
-        cloud: BriefEngine = ClaudeBriefEngine()
+        cloud: BriefEngine? = ClaudeBriefEngine()
     ) {
         self.defaults = defaults
         self.cache = cache
@@ -60,8 +60,13 @@ final class MeetingBriefService: ObservableObject {
 
     var isEnabled: Bool { defaults.bool(forKey: Keys.enabled) }
 
+    var supportedEngines: [EngineChoice] {
+        cloud == nil ? [.onDevice] : EngineChoice.allCases
+    }
+
     var engineChoice: EngineChoice {
-        defaults.string(forKey: Keys.engine).flatMap(EngineChoice.init(rawValue:)) ?? .onDevice
+        guard cloud != nil else { return .onDevice }
+        return defaults.string(forKey: Keys.engine).flatMap(EngineChoice.init(rawValue:)) ?? .onDevice
     }
 
     var hasCloudConsent: Bool {
@@ -83,7 +88,10 @@ final class MeetingBriefService: ObservableObject {
     func availability(of choice: EngineChoice) -> BriefEngineAvailability {
         switch choice {
         case .onDevice: return onDevice.availability()
-        case .cloud: return cloud.availability()
+        case .cloud:
+            return cloud?.availability() ?? .unavailable(
+                NSLocalizedString("Claude is unavailable in demo mode.", comment: "Demo briefs use on-device generation only")
+            )
         }
     }
 
@@ -99,7 +107,7 @@ final class MeetingBriefService: ObservableObject {
     func setEngine(_ choice: EngineChoice, consented: Bool = false) {
         objectWillChange.send()
         if choice == .cloud {
-            guard consented || hasCloudConsent else { return }
+            guard cloud != nil, consented || hasCloudConsent else { return }
             defaults.set(Self.currentCloudConsentVersion, forKey: Keys.cloudConsentVersion)
         }
         defaults.set(choice.rawValue, forKey: Keys.engine)

@@ -17,7 +17,7 @@ enum MeetingContextProvider {
         contacts: SystemContactsDirectory = .shared,
         folder: ContextFolderStore = .shared
     ) -> MeetingContext {
-        let lookup: ContactLookup? = usesContacts(defaults) ? contacts : nil
+        let lookup: ContactLookup? = !AppEnvironment.usesDemoData && usesContacts(defaults) ? contacts : nil
         let external = folder.entry(
             forEventID: CalendarExportEventMapper.stableIdentifier(for: event),
             start: event.startDate

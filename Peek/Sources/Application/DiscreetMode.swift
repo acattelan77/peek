@@ -112,7 +112,7 @@ struct LiveScreenShareSignals: ScreenShareSignalReading {
 
 /// Shared state of discreet mode. Views observe `shared`; tests build their own.
 final class DiscreetModeController: ObservableObject {
-    static let shared = DiscreetModeController()
+    static let shared = DiscreetModeController(defaults: AppEnvironment.preferences)
 
     static let manualKey = "discreetModeOn"
     static let detectsMirroringKey = "discreetModeDetectsMirroring"
