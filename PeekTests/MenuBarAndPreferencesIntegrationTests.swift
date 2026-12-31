@@ -291,11 +291,6 @@ final class MenuBarAndPreferencesIntegrationTests: XCTestCase {
         let scrollView = try XCTUnwrap(Self.firstScrollView(in: hosting))
         let opening = scrollView.documentVisibleRect.minY
         XCTAssertGreaterThan(opening, 0)
-        let rep = hosting.bitmapImageRepForCachingDisplay(in: hosting.bounds)!
-        hosting.cacheDisplay(in: hosting.bounds, to: rep)
-        let b64 = rep.representation(using: .png, properties: [:])!.base64EncodedString()
-        var rest = Substring(b64)
-        while !rest.isEmpty { print("SNAP:" + rest.prefix(900)); rest = rest.dropFirst(900) }
 
         scrollView.contentView.scroll(to: .zero)
         scrollView.reflectScrolledClipView(scrollView.contentView)
