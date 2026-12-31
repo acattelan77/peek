@@ -304,132 +304,7 @@ final class MeetingContextFileTests: XCTestCase {
     }
 }
 
-// MARK: - Day priorities, links, prep count, stale context (PEEK-261..264)
-
-final class ContextDayTests: XCTestCase {
-    private func decode(_ json: String) throws -> MeetingContextFile {
-        try MeetingContextFile.decode(Data(json.utf8))
-    }
-
-    private func calendar(_ identifier: String) -> Calendar {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(identifier: identifier)!
-        return calendar
-    }
-
-    private func date(_ value: String) -> Date {
-        MeetingContextFile.parseDate(value)!
-    }
-
-    private let sample = """
-    {"schemaVersion": 1, "generatedAt": "2026-11-25T08:52:00+01:00",
-     "day": {"date": "2026-11-25", "headline": "Square call with Ada moved to today",
-             "priorities": [{"text": "Talking points for Ada", "done": false},
-                            {"text": "Ask which price was sent", "done": true},
-                            {"text": "Approve the objectives"}],
-             "links": [{"title": "Day log", "url": "obsidian://open?vault=Notes&file=today"}]},
-     "events": [{"id": "evt-1", "bullets": ["Confirm the renewal position"]}]}
-    """
-
-    func testDayIsDecoded() throws {
-        let file = try decode(sample)
-        let day = try XCTUnwrap(file.day)
-        XCTAssertEqual(day.headline, "Square call with Ada moved to today")
-        XCTAssertEqual(day.priorities.map(\.text), ["Talking points for Ada", "Ask which price was sent", "Approve the objectives"])
-        XCTAssertEqual(day.priorities.map(\.done), [false, true, false])
-        XCTAssertEqual(day.links.map(\.title), ["Day log"])
-        XCTAssertEqual(day.links.first?.url.scheme, "obsidian")
-        XCTAssertEqual(file.entries.count, 1)
-    }
-
-    func testMissingDayIsNil() throws {
-        let file = try decode("{\"schemaVersion\": 1, \"events\": [{\"id\": \"a\"}]}")
-        XCTAssertNil(file.day)
-        XCTAssertNil(file.visibleDay())
-        XCTAssertEqual(file.entries.count, 1)
-    }
-
-    func testMalformedDayIsDroppedAndTheRestWorks() throws {
-        let cases = [
-            "\"day\": \"today\"",
-            "\"day\": 42",
-            "\"day\": {\"date\": 20261125}",
-            "\"day\": {\"headline\": \"No date\"}",
-            "\"day\": {\"date\": \"25/11/2026\"}",
-            "\"day\": {\"date\": \"2026-02-30\"}",
-            "\"day\": {\"date\": \"2026-11-25\", \"priorities\": \"not a list\"}",
-            "\"day\": null"
-        ]
-        for fragment in cases {
-            let file = try decode("{\"schemaVersion\": 1, \(fragment), \"events\": [{\"id\": \"a\", \"bullets\": [\"One\"]}]}")
-            XCTAssertNil(file.day, fragment)
-            XCTAssertEqual(file.entry(forEventID: "a", start: nil)?.bullets, ["One"], fragment)
-        }
-    }
-
-    func testMalformedPrioritiesAndLinksAreSkipped() throws {
-        let file = try decode("""
-        {"schemaVersion": 1, "day": {"date": "2026-11-25",
-          "priorities": [{"text": "Good"}, {"done": true}, "bare string", {"text": 7}, {"text": "  "}, {"text": "Also good", "done": "yes"}],
-          "links": [{"url": 3}, {"title": "Ok", "url": "https://example.com"}]}}
-        """)
-        let day = try XCTUnwrap(file.day)
-        XCTAssertEqual(day.priorities.map(\.text), ["Good"])
-        XCTAssertEqual(day.links.map(\.title), ["Ok"])
-    }
-
-    func testLimitsAreApplied() throws {
-        let long = String(repeating: "b", count: 400)
-        let priorities = (1...8).map { "{\"text\": \"P\($0) \(long)\"}" }.joined(separator: ",")
-        let links = (1...5).map { "{\"title\": \"L\($0)\", \"url\": \"https://example.com/\($0)\"}" }.joined(separator: ",")
-        let file = try decode("""
-        {"schemaVersion": 1, "day": {"date": "2026-11-25", "headline": "\(long)", "priorities": [\(priorities)], "links": [\(links)]}}
-        """)
-        let day = try XCTUnwrap(file.day)
-        XCTAssertEqual(day.priorities.count, MeetingContextFile.Limits.maxDayPriorities)
-        XCTAssertEqual(day.shownPriorities.count, 3)
-        XCTAssertEqual(day.shownPriorities.first?.text.hasPrefix("P1 "), true)
-        XCTAssertTrue(day.priorities.allSatisfy { $0.text.count == MeetingContextFile.Limits.maxDayPriority && $0.text.hasSuffix("…") })
-        XCTAssertEqual(day.headline?.count, MeetingContextFile.Limits.maxDayHeadline)
-        XCTAssertEqual(day.links.map(\.title), ["L1", "L2", "L3"])
-    }
-
-    func testOnlyTodaysDateIsShown() throws {
-        let rome = calendar("Europe/Rome")
-        let file = try decode(sample)
-        XCTAssertNotNil(file.visibleDay(now: date("2026-11-25T09:00:00+01:00"), calendar: rome))
-        XCTAssertNil(file.visibleDay(now: date("2026-11-26T09:00:00+01:00"), calendar: rome), "Tomorrow")
-        XCTAssertNil(file.visibleDay(now: date("2026-11-24T20:00:00+01:00"), calendar: rome), "Yesterday")
-    }
-
-    func testDateMatchingAcrossMidnight() throws {
-        let rome = calendar("Europe/Rome")
-        // generatedAt omitted so freshness doesn't depend on the test instant.
-        let file = try decode("{\"schemaVersion\": 1, \"day\": {\"date\": \"2026-11-25\", \"headline\": \"H\"}}")
-        XCTAssertNil(file.visibleDay(now: date("2026-11-24T23:59:30+01:00"), calendar: rome))
-        XCTAssertNotNil(file.visibleDay(now: date("2026-11-25T00:00:30+01:00"), calendar: rome))
-        XCTAssertNotNil(file.visibleDay(now: date("2026-11-25T23:59:30+01:00"), calendar: rome))
-        XCTAssertNil(file.visibleDay(now: date("2026-11-26T00:00:30+01:00"), calendar: rome))
-    }
-
-    func testDateMatchingFollowsTheTimeZone() throws {
-        let file = try decode("{\"schemaVersion\": 1, \"day\": {\"date\": \"2026-11-25\", \"headline\": \"H\"}}")
-        // 02:00 in Rome on the 25th is still the 24th in New York.
-        let instant = date("2026-11-25T02:00:00+01:00")
-        XCTAssertNotNil(file.visibleDay(now: instant, calendar: calendar("Europe/Rome")))
-        XCTAssertNil(file.visibleDay(now: instant, calendar: calendar("America/New_York")))
-        // 23:00 in New York on the 24th is the 25th in Tokyo.
-        let evening = date("2026-11-24T23:00:00-05:00")
-        XCTAssertNotNil(file.visibleDay(now: evening, calendar: calendar("Asia/Tokyo")))
-    }
-
-    func testDayWithNothingToShowIsHidden() throws {
-        let rome = calendar("Europe/Rome")
-        let file = try decode("{\"schemaVersion\": 1, \"day\": {\"date\": \"2026-11-25\", \"priorities\": [], \"links\": [{\"url\": \"http://example.com\"}]}}")
-        XCTAssertNotNil(file.day)
-        XCTAssertNil(file.visibleDay(now: date("2026-11-25T09:00:00+01:00"), calendar: rome))
-    }
-}
+// MARK: - Context links, prep count and freshness (PEEK-262..264)
 
 final class ContextLinkPolicyTests: XCTestCase {
     private let accepted = [
@@ -460,7 +335,7 @@ final class ContextLinkPolicyTests: XCTestCase {
     private func file(_ urls: [String]) throws -> MeetingContextFile {
         let links = urls.map { "{\"title\": \"T\", \"url\": \"\($0)\"}" }.joined(separator: ",")
         return try MeetingContextFile.decode(Data("""
-        {"schemaVersion": 1, "day": {"date": "2026-11-25", "links": [\(links)]},
+        {"schemaVersion": 1,
          "events": [{"id": "e", "links": [\(links)]}]}
         """.utf8))
     }
@@ -479,7 +354,6 @@ final class ContextLinkPolicyTests: XCTestCase {
     func testAcceptedSchemes() throws {
         for url in accepted {
             let decoded = try file([url])
-            XCTAssertEqual(decoded.day?.links.count, 1, "day link \(url)")
             XCTAssertEqual(decoded.entry(forEventID: "e", start: nil)?.links.count, 1, "event link \(url)")
         }
     }
@@ -487,10 +361,9 @@ final class ContextLinkPolicyTests: XCTestCase {
     func testRejectedSchemes() throws {
         for url in rejected {
             let decoded = try file([url])
-            XCTAssertEqual(decoded.day?.links.count ?? 0, 0, "day link \(url)")
             XCTAssertEqual(decoded.entry(forEventID: "e", start: nil)?.links.count, 0, "event link \(url)")
         }
-        XCTAssertEqual(try file([""]).day?.links.count ?? 0, 0, "empty url")
+        XCTAssertEqual(try file([""]).entries.first?.links.count, 0, "empty url")
     }
 
     func testOpenerChecksThePolicyAgain() {
@@ -556,28 +429,20 @@ final class StaleContextTests: XCTestCase {
     private func file(generatedAt: String?) throws -> MeetingContextFile {
         let stamp = generatedAt.map { "\"generatedAt\": \"\($0)\"," } ?? ""
         return try MeetingContextFile.decode(Data("""
-        {"schemaVersion": 1, \(stamp) "day": {"date": "2026-11-26", "headline": "H"}, "events": [{"id": "e", "summary": "S"}]}
+        {"schemaVersion": 1, \(stamp) "events": [{"id": "e", "summary": "S"}]}
         """.utf8))
-    }
-
-    private var rome: Calendar {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(identifier: "Europe/Rome")!
-        return calendar
     }
 
     func testFreshAt35Hours() throws {
         let file = try file(generatedAt: "2026-11-25T08:00:00+01:00")
         let now = generated.addingTimeInterval(35 * 3600) // 2026-11-26 19:00 Rome
         XCTAssertFalse(file.isStale(now: now))
-        XCTAssertNotNil(file.visibleDay(now: now, calendar: rome))
     }
 
     func testStaleAt37Hours() throws {
         let file = try file(generatedAt: "2026-11-25T08:00:00+01:00")
         let now = generated.addingTimeInterval(37 * 3600) // 2026-11-26 21:00 Rome
         XCTAssertTrue(file.isStale(now: now))
-        XCTAssertNil(file.visibleDay(now: now, calendar: rome))
         // Meetings keep their context, with the date it came from.
         XCTAssertEqual(file.entry(forEventID: "e", start: nil)?.summary, "S")
     }
@@ -585,7 +450,6 @@ final class StaleContextTests: XCTestCase {
     func testMissingGeneratedAtIsFresh() throws {
         let file = try file(generatedAt: nil)
         XCTAssertFalse(file.isStale(now: generated.addingTimeInterval(30 * 24 * 3600)))
-        XCTAssertNotNil(file.visibleDay(now: MeetingContextFile.parseDate("2026-11-26T09:00:00+01:00")!, calendar: rome))
     }
 
     func testMeetingContextCarriesTheStaleDateOnlyWithExternalContext() {
@@ -608,8 +472,16 @@ final class StaleContextTests: XCTestCase {
     }
 }
 
-final class DayNeverReachesBriefTests: XCTestCase {
-    func testBriefInputHoldsNothingFromDay() throws {
+final class LegacyContextFileTests: XCTestCase {
+    func testMalformedLegacyDayDoesNotPreventReadingMeetingContext() throws {
+        let file = try MeetingContextFile.decode(Data("""
+        {"schemaVersion": 1, "day": "invalid",
+         "events": [{"id": "e", "bullets": ["Review the proposal"]}]}
+        """.utf8))
+        XCTAssertEqual(file.entry(forEventID: "e", start: nil)?.bullets, ["Review the proposal"])
+    }
+
+    func testLegacyDayIsIgnoredByMeetingBriefs() throws {
         let file = try MeetingContextFile.decode(Data("""
         {"schemaVersion": 1,
          "day": {"date": "2026-11-25", "headline": "DAY-HEADLINE-SECRET",
@@ -617,7 +489,6 @@ final class DayNeverReachesBriefTests: XCTestCase {
                  "links": [{"title": "DAY-LINK-SECRET", "url": "obsidian://open?vault=Notes&file=day"}]},
          "events": [{"id": "e", "summary": "Event summary", "bullets": ["Event bullet"]}]}
         """.utf8))
-        XCTAssertNotNil(file.day)
         let context = MeetingContextBuilder.make(
             attendees: [AttendeeInput(name: "Giulia Rossi", email: "giulia@northwind.example")],
             notes: "Agenda",
@@ -650,8 +521,7 @@ final class ContextFileFormattingTests: XCTestCase {
                  "summary": "report di una pagina sull’EPT. iPhone resta minuscolo solo come prima parola.",
                  "bullets": ["farti spiegare metodo e perimetro.", "Chiedere falsi positivi.", "iOS build da verificare.",
                              "Uno", "Due", "Tre", "Sette"],
-                 "people": [{"email": "jane@northwind.example", "name": "jane doe", "note": "riporta a Grace"}]}],
-     "day": {"date": "2026-11-25", "headline": "giornata piena", "priorities": [{"text": "block/Square"}]}}
+                 "people": [{"email": "jane@northwind.example", "name": "jane doe", "note": "riporta a Grace"}]}]}
     """
 
     private func entry() throws -> MeetingContextFile.Entry {
@@ -667,10 +537,6 @@ final class ContextFileFormattingTests: XCTestCase {
         XCTAssertEqual(entry.people.first?.note, "Riporta a Grace")
         // Names are data, not sentences: left as written.
         XCTAssertEqual(entry.people.first?.name, "jane doe")
-
-        let day = try XCTUnwrap(try MeetingContextFile.decode(Data(json.utf8)).day)
-        XCTAssertEqual(day.headline, "Giornata piena")
-        XCTAssertEqual(day.priorities.first?.text, "Block/Square")
     }
 
     func testSentenceStart() {

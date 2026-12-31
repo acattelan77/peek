@@ -141,14 +141,15 @@ stderr behavior:
 * keep `MeetingURLDetector.exportV1JoinDomains` frozen for v1;
 * update the README, ADR 0003 and tests with any contract change.
 
-### Context file (PEEK-213, PEEK-261, ADR 0004)
+### Context file (PEEK-213, ADR 0004)
 
 Peek reads `peek-context.json` from a folder the user picked, through an
 app-scoped, read-only security bookmark. It never writes, moves or deletes
 anything there. Events are matched by the export's `id`. Links are limited to
 the `ContextLinkPolicy` allowlist (`https`, `obsidian`, and `http` only to
 `localhost` or `127.0.0.1`, ADR 0008) and re-checked on click.
-New fields must be optional; a breaking change needs a new `schemaVersion`.
+Peek ignores extra fields, including the former top-level `day` (ADR 0009).
+New fields must be optional. A breaking change needs a new `schemaVersion`.
 
 ## Conventions
 
