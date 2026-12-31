@@ -71,24 +71,10 @@ struct DemoScenario {
         var context: Context?
     }
 
-    struct Priority: Equatable {
-        let text: String
-        let done: Bool
-    }
-
-    struct DaySpec: Equatable {
-        let date: Date
-        let headline: String
-        let priorities: [Priority]
-        let links: [ContextLink]
-    }
-
     let generatedAt: Date
-    /// The time zone `day.date` is a local date in.
     let timeZone: TimeZone
     let calendars: [CalendarSpec]
     let events: [EventSpec]
-    let day: DaySpec
 
     // MARK: The scenario
 
@@ -207,22 +193,7 @@ struct DemoScenario {
             EventSpec(key: "offsite", title: "Offsite planning", calendarKey: "work", start: day(9, hour: 14), end: day(9, hour: 16))
         ]
 
-        let daySpec = DaySpec(
-            date: today,
-            headline: "Demo day: the renewal call comes first",
-            priorities: [
-                Priority(text: "Confirm the Northwind renewal scope", done: false),
-                Priority(text: "Review the candidate's portfolio", done: false),
-                Priority(text: "Send the weekly notes", done: true),
-                Priority(text: "Plan the offsite", done: false)
-            ],
-            links: [
-                ContextLink(title: "Plan", url: "https://example.com/plan"),
-                ContextLink(title: "Day note", url: "obsidian://open?vault=Demo&file=Today")
-            ]
-        )
-
-        return DemoScenario(generatedAt: minute, timeZone: calendar.timeZone, calendars: calendars, events: events, day: daySpec)
+        return DemoScenario(generatedAt: minute, timeZone: calendar.timeZone, calendars: calendars, events: events)
     }
 
     // MARK: Context file
@@ -234,11 +205,6 @@ struct DemoScenario {
         let stamp = ISO8601DateFormatter()
         stamp.formatOptions = [.withInternetDateTime]
         stamp.timeZone = timeZone
-        let dayFormatter = DateFormatter()
-        dayFormatter.calendar = Calendar(identifier: .gregorian)
-        dayFormatter.locale = Locale(identifier: "en_US_POSIX")
-        dayFormatter.timeZone = timeZone
-        dayFormatter.dateFormat = "yyyy-MM-dd"
 
         let entries: [[String: Any]] = events.compactMap { event in
             guard let context = event.context, let id = exportIDs[event.key] else { return nil }
@@ -258,13 +224,7 @@ struct DemoScenario {
         let file: [String: Any] = [
             "schemaVersion": MeetingContextFile.supportedSchemaVersion,
             "generatedAt": stamp.string(from: generatedAt),
-            "events": entries,
-            "day": [
-                "date": dayFormatter.string(from: day.date),
-                "headline": day.headline,
-                "priorities": day.priorities.map { ["text": $0.text, "done": $0.done] },
-                "links": day.links.map { ["title": $0.title, "url": $0.url] }
-            ] as [String: Any]
+            "events": entries
         ]
         return try JSONSerialization.data(withJSONObject: file, options: [.sortedKeys])
     }
