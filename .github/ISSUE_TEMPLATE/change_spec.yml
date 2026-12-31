@@ -1,0 +1,30 @@
+name: Change specification
+description: Define a requested outcome for Peek before implementation.
+title: "[Spec] "
+body:
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Expected result and user journey
+      description: Explain who needs the change and what they should be able to do.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Include observable results and the evidence needed to accept them.
+    validations:
+      required: true
+  - type: textarea
+    id: boundaries
+    attributes:
+      label: Failure behavior and scope
+      description: Record permission, empty, retry and failure behavior where applicable. Name the source of truth and exclusions.
+    validations:
+      required: true
+  - type: textarea
+    id: approval
+    attributes:
+      label: Risk and owner decision
+      description: Record risk, actions reserved for the owner, and approval when it arrives.

@@ -132,3 +132,29 @@ merger's GitHub email settings. The PR check inspects the branch commits. The
 check on `main` also sees the merge commit GitHub creates. If it reports a
 non-noreply address, correct the GitHub setting and run CI on the next approved
 merge. Keep the existing check and handle any historical exposure privately.
+
+
+## Cloud work and handoff
+
+Open a draft PR for the workstream branch using the GitHub REST API. GraphQL
+may be unavailable in the cloud. Use the PR template for its description.
+For a dependent branch, set the parent workstream branch as the draft base so
+each diff stays reviewable. After it merges, confirm the successor's base and
+version before merging. For example:
+
+```bash
+gh api repos/acattelan77/peek/pulls -f title="Title" -f head=codex/slug   -f base=main -f body=@pr-description.md -F draft=true
+gh api repos/acattelan77/peek/commits/SHA/check-runs
+gh api repos/acattelan77/peek/actions/jobs/JOB_ID/logs
+```
+
+Record whether the check ran locally or in CI and include the run URL. Syntax
+check modified shell scripts with `bash -n` and parse modified plist and JSON
+files. For a merge into `main`, cover the exact final commit in the approval.
+The repository monitor looks for `Owner approval: "quoted words"` and
+`Approved commit: FULL_SHA` on separate lines in the PR body. An approval from
+a different commit or a claim by a tool is not authorization.
+
+For the contributor workflow, keep one workstream per branch. Hand off with
+the relevant validation, blockers, and exact next action. When merged, archive
+the workstream and retain its pending owner checks in the Mac checklist.

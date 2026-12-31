@@ -24,7 +24,7 @@ from the popover. Align toolbar hit areas with the native verification target.
 ## Validation
 
 - Linux: shared static checks, all five translation tables, and version metadata.
-- macOS: run XCTest in the draft PR. Complete PEEK-AUD-09 in the Mac checklist
+- [macOS CI with XCTest](https://github.com/acattelan77/peek/actions/runs/52492617367) passed. Complete PEEK-AUD-09 in the Mac checklist
   using the installer built from the reviewed commit.
 
 ## Exact next action
