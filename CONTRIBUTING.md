@@ -28,7 +28,9 @@ agreed. Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 For screenshots, launch Peek with fictional demo data:
 `PEEK_DEMO=1 /Applications/Peek.app/Contents/MacOS/Peek`. Never commit calendar data, screenshots with real events, real
 names or email addresses, signing material, API keys, `build/` or `artifacts/`.
-Commit with your GitHub noreply email.
+Commit with your GitHub noreply email. Maintainers merging on GitHub: the merge or
+squash commit is written with your account email, so keep "Keep my email
+addresses private" enabled in your GitHub email settings.
 
 ## Larger changes and agents
 

@@ -56,8 +56,6 @@ class CalendarManager: ObservableObject {
     @Published var contactsStatusMessage: String?
     @Published var contextFolderName: String?
     @Published var contextFolderStatusMessage: String?
-    /// Popover day block from the context file (PEEK-261). On by default.
-    @Published var showDayPriorities: Bool = true
 
     /// Whether the first-run onboarding flow has been completed. Persisted so it is
     /// only shown once.
@@ -97,7 +95,6 @@ class CalendarManager: ObservableObject {
     private let statusBarOnlyMeetingsKey = "statusBarOnlyMeetings"
     private let statusBarLabelStyleKey = "statusBarLabelStyle"
     private let worldClockZonesKey = "worldClockZones"
-    private let showDayPrioritiesKey = "showDayPriorities"
     private let eventOverridesKey = "eventOverrides"
 
     init(
@@ -178,7 +175,6 @@ class CalendarManager: ObservableObject {
         statusBarOnlyMeetings = defaults.bool(forKey: statusBarOnlyMeetingsKey)
         statusBarLabelStyle = defaults.string(forKey: statusBarLabelStyleKey).flatMap(StatusBarLabelStyle.init(rawValue:)) ?? .eventTitle
         worldClockZones = WorldClock.sanitized(defaults.array(forKey: worldClockZonesKey) as? [String] ?? [])
-        showDayPriorities = defaults.object(forKey: showDayPrioritiesKey) as? Bool ?? true
         var overrides = EventOverrides.decoded(from: defaults.object(forKey: eventOverridesKey) as? Data)
         overrides.prune(now: Date())
         eventOverrides = overrides
@@ -216,7 +212,6 @@ class CalendarManager: ObservableObject {
         defaults.set(statusBarOnlyMeetings, forKey: statusBarOnlyMeetingsKey)
         defaults.set(statusBarLabelStyle.rawValue, forKey: statusBarLabelStyleKey)
         defaults.set(worldClockZones, forKey: worldClockZonesKey)
-        defaults.set(showDayPriorities, forKey: showDayPrioritiesKey)
     }
 
     // MARK: - World clocks (PEEK-233)
@@ -757,7 +752,7 @@ extension CalendarManager {
             let when = generatedAtFormatter.string(from: generatedAt)
             if now.timeIntervalSince(generatedAt) > MeetingContextFile.staleAfter {
                 return String(
-                    format: NSLocalizedString("Reading context for %d events. Last generated %@, more than 36 hours ago, so day priorities are hidden.", comment: "Context file loaded but stale; placeholders are the number of events and when it was generated"),
+                    format: NSLocalizedString("Reading context for %d events. Last generated %@, more than 36 hours ago.", comment: "Context file loaded but stale; placeholders are the number of events and when it was generated"),
                     count, when
                 )
             }

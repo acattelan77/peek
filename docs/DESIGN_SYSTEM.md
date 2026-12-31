@@ -138,6 +138,11 @@ Built in `MenuBar/MenuBarView.swift` and `MenuBar/MonthCalendarView.swift`, 360p
 - **Month grid:** uppercase short weekdays (10 semibold, tracking 0.4), day numbers 12
   medium in 32pt cells, today on an accent square, past days tertiary, other months
   `mutedText` without dots, past dots muted.
+- **Agenda:** one list in time order (`AgendaList`). The next meeting is a card in its own
+  place, never pinned on top. The list opens with the two meetings before it at the top, or
+  the day label when they are the first of the day; scrolling up shows earlier ones. Only
+  today's meetings count as earlier; one in progress keeps its place by start time. All-day
+  events of today are not listed (owner request, 2026-12-31).
 - **Next-meeting card:** `nextWash` with `nextBorder` (per `PeekTone`), 3pt rail inset 10pt,
   radius 10. Eyebrow "NEXT · IN 24 MIN" (9 bold, tone text) with the time range top right;
   title 14 semibold; "You're about to meet **Ada**, CEO at Northwind, and 2 others"

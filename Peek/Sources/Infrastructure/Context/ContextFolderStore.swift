@@ -67,13 +67,6 @@ final class ContextFolderStore {
         return currentFile()?.entry(forEventID: id, start: start)
     }
 
-    /// The day block to show now, or nil (PEEK-261): no folder or file, no
-    /// `day`, another date, nothing to show, or a stale file. Held in memory
-    /// only, like the rest of the file; never logged or written anywhere.
-    func day(now: Date = Date(), calendar: Calendar = .autoupdatingCurrent) -> MeetingContextFile.Day? {
-        currentFile()?.visibleDay(now: now, calendar: calendar)
-    }
-
     /// The file's `generatedAt` when it is stale (PEEK-264), else nil.
     func staleSince(now: Date = Date()) -> Date? {
         guard let file = currentFile(), file.isStale(now: now) else { return nil }

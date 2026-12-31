@@ -2,6 +2,7 @@
 
 - Status: Accepted (2026-11-25; implemented in 1.8.0, amended in 1.13.0 and
   1.16.1, and read in production by an external writer since 2026-11-24)
+- Day display superseded by [ADR 0009](0009-remove-day-priorities.md).
 - Date: 2026-11-23
 
 ## Context

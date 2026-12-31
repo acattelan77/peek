@@ -1,4 +1,4 @@
-# ADR 0009: Distinguish calendar refresh failure from an empty agenda
+# ADR 0010: Distinguish calendar refresh failure from an empty agenda
 
 - Status: Accepted
 - Date: 2026-12-29

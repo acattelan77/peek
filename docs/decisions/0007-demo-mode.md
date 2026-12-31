@@ -1,6 +1,6 @@
 # ADR 0007: Demo mode with fictional data, outside distribution builds
 
-- Status: Superseded by ADR 0010
+- Status: Superseded by ADR 0011
 - Date: 2026-12-05
 - Roadmap: PEEK-288
 

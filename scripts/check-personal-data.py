@@ -182,6 +182,9 @@ def main() -> int:
         print("names, example.com addresses and generic paths (AGENTS.md, invariants).")
         for problem in problems:
             print(f"  {problem}")
+        if any("email is not a noreply" in problem for problem in problems):
+            print("A commit made by merging on GitHub takes the merger's account email:")
+            print('enable "Keep my email addresses private" in the GitHub email settings.')
         return 1
     print("Personal-data check passed.")
     return 0

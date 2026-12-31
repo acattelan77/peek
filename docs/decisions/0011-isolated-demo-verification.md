@@ -1,4 +1,4 @@
-# ADR 0010: Isolate demo verification from live services
+# ADR 0011: Isolate demo verification from live services
 
 - Status: Accepted
 - Date: 2026-12-29
