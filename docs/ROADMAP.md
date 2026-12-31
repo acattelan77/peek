@@ -21,7 +21,7 @@ range.
 
 ## Current state
 
-Last updated 2026-12-31, with `main` at 1.17.0 (last full review 2026-11-25).
+Version and build are in [Version.xcconfig](../Configuration/Version.xcconfig).
 
 The app is feature-complete for its first public release: phases 1 to 4 of the
 Peek 2.0 plan, the Peek 2.0 mockup alignment, App Store packaging and the
@@ -33,6 +33,12 @@ built from `main`.
 What stands between `main` and a public release is, in order: the owner's checks
 on a Mac, the owner's product decisions, Apple-side setup and signing, and the
 first TestFlight round. See "Release path" below.
+
+## Audit follow-up
+
+* **PEEK-AUD-08 — Active:** shared checks, workflow security and candidate
+  verification. GitHub rules and signing environment configuration need the
+  owner. See [the workstream](workstreams/audit-checks.md).
 
 ## Release path
 
@@ -77,7 +83,7 @@ last step and is the owner's.
 
 ## Shipped, awaiting checks on a Mac
 
-All merged to `main` between 1.6.0 and 1.17.0. Checks in `docs/MAC_CHECKS.md`.
+Checks for merged items are in [Checks on a Mac](MAC_CHECKS.md).
 
 **Design**
 

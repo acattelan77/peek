@@ -81,14 +81,16 @@ in chat or in the repository.
    needs it to create the Apple Distribution and Mac Installer Distribution
    certificates and the Mac App Store profile). Download the `.p8` (only
    possible once) and note the Key ID and the Issuer ID shown above the list.
-5. GitHub > acattelan77/peek > Settings > Secrets and variables > Actions >
-   New repository secret, or `gh secret set` from Terminal:
+5. In GitHub, create the `app-store-release` environment with a required
+   reviewer and allow deployments from `main`. Store the secrets in that
+   environment and set its variable `PEEK_RELEASE_ENABLED=true` after
+   checking the protections. In GitHub CLI, use:
 
    ```bash
-   gh secret set APPLE_TEAM_ID --body "RY7ZAZ3QN9"
-   gh secret set APP_STORE_CONNECT_KEY_ID          # paste the Key ID
-   gh secret set APP_STORE_CONNECT_ISSUER_ID       # paste the Issuer ID
-   base64 -i ~/Downloads/AuthKey_XXXXXXXXXX.p8 | gh secret set APP_STORE_CONNECT_API_KEY_P8
+   gh secret set --env app-store-release APPLE_TEAM_ID
+   gh secret set --env app-store-release APP_STORE_CONNECT_KEY_ID
+   gh secret set --env app-store-release APP_STORE_CONNECT_ISSUER_ID
+   base64 -i ~/Downloads/AuthKey_XXXXXXXXXX.p8 | gh secret set --env app-store-release APP_STORE_CONNECT_API_KEY_P8
    ```
 
    Then delete the `.p8` from Downloads and keep it in your password manager.
@@ -104,28 +106,20 @@ Holder.
 2. Keychain Access > login > My Certificates > "Developer ID Application: …"
    > right-click > Export > `.p12` with a strong password.
 3. `security find-identity -v -p codesigning` prints the exact identity
-   string, for example `Developer ID Application: Name (RY7ZAZ3QN9)`.
+   string, for example `Developer ID Application: Name (TEAM_ID)`.
 4. account.apple.com > Sign-In and Security > App-Specific Passwords >
    create one named "Peek notarization".
-5. Set the secrets:
+5. Configure the `developer-id-release` environment and its secrets as
+   described in [Release process](RELEASE.md#distribution). Store the Apple
+   Team ID in each environment.
 
-   ```bash
-   base64 -i ~/Desktop/DeveloperID.p12 | gh secret set APPLE_DEVELOPER_ID_CERTIFICATE
-   gh secret set APPLE_DEVELOPER_ID_CERTIFICATE_PASSWORD   # the .p12 password
-   gh secret set APPLE_DEVELOPER_IDENTITY                  # string from step 3
-   gh secret set APPLE_ID                                  # your Apple ID email
-   gh secret set APPLE_APP_SPECIFIC_PASSWORD               # from step 4
-   openssl rand -base64 24 | gh secret set KEYCHAIN_PASSWORD
-   ```
-
-   `APPLE_TEAM_ID` is shared with the App Store workflow.
 6. Test it with Actions > Release > Run workflow (a dispatch builds and
    uploads the DMG artifact but creates no GitHub Release). A public release
    still needs a `v*` tag, which only you push.
 
 ## Running the pipelines
 
-* **App Store / TestFlight:** Actions > App Store > Run workflow. Leave
+* **App Store / TestFlight:** Actions > App Store > Run workflow. Choose a green `main` commit. Leave
   "Upload" off for the first run to check signing and the package; turn it on
   to send the build to TestFlight. Locally: `APPLE_TEAM_ID=… ASC_KEY_ID=…
   ASC_ISSUER_ID=… ASC_KEY_PATH=~/keys/AuthKey_….p8 UPLOAD=1

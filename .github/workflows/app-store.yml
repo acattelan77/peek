@@ -5,7 +5,7 @@ name: App Store
 # TestFlight. Manual only: it never runs on tags or pushes, and it never
 # submits for App Review (that stays a manual step in App Store Connect).
 #
-# Required repository secrets (see docs/APP_STORE.md):
+# Required environment secrets (see docs/APP_STORE.md):
 #   APPLE_TEAM_ID
 #   APP_STORE_CONNECT_KEY_ID
 #   APP_STORE_CONNECT_ISSUER_ID
@@ -21,13 +21,33 @@ on:
         type: boolean
         default: false
 
+permissions:
+  contents: read
+
 jobs:
   app-store:
+    environment: app-store-release
+    permissions:
+      contents: read
+      actions: read
     runs-on: macos-latest
     timeout-minutes: 45
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Verify the approved release candidate
+        env:
+          RELEASE_ENABLED: ${{ vars.PEEK_RELEASE_ENABLED }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$RELEASE_ENABLED" != "true" ]; then
+            echo "::error::The owner must enable signing in the app-store-release environment."
+            exit 1
+          fi
+          bash scripts/check-release-candidate.sh
 
       - name: Validate version metadata
         run: ./scripts/check-version.sh
@@ -62,7 +82,7 @@ jobs:
         run: ./scripts/app-store.sh
 
       - name: Upload package artifact
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Peek-app-store
           path: artifacts/app-store/*.pkg

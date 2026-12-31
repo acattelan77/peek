@@ -6,14 +6,37 @@ on:
       - 'v*'
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
-  build-and-release:
+  sign:
+    environment: developer-id-release
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      signed-sha: ${{ steps.signed.outputs.sha }}
+      artifact-id: ${{ steps.artifact.outputs.artifact-id }}
     runs-on: macos-latest
+    timeout-minutes: 45
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify the approved release candidate
+        env:
+          RELEASE_ENABLED: ${{ vars.PEEK_RELEASE_ENABLED }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$RELEASE_ENABLED" != "true" ]; then
+            echo "::error::The owner must enable signing in the developer-id-release environment."
+            exit 1
+          fi
+          bash scripts/check-release-candidate.sh --allow-tag
 
       - name: Validate version metadata
         run: ./scripts/check-version.sh
@@ -30,12 +53,14 @@ jobs:
           fi
 
           KEYCHAIN_PATH="${RUNNER_TEMP}/app-signing.keychain-db"
-          echo "${P12_BASE64}" | base64 --decode > certificate.p12
+          CERTIFICATE="${RUNNER_TEMP}/peek-signing.p12"
+          umask 077
+          printf '%s' "${P12_BASE64}" | base64 --decode > "$CERTIFICATE"
 
           security create-keychain -p "${KEYCHAIN_PASSWORD}" "${KEYCHAIN_PATH}"
           security set-keychain-settings -lut 21600 "${KEYCHAIN_PATH}"
           security unlock-keychain -p "${KEYCHAIN_PASSWORD}" "${KEYCHAIN_PATH}"
-          security import certificate.p12 -P "${P12_PASSWORD}" -A -t cert -f pkcs12 -k "${KEYCHAIN_PATH}"
+          security import "$CERTIFICATE" -P "${P12_PASSWORD}" -A -t cert -f pkcs12 -k "${KEYCHAIN_PATH}"
           security list-keychains -d user -s "${KEYCHAIN_PATH}" $(security list-keychains -d user | tr -d '"')
           security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "${KEYCHAIN_PASSWORD}" "${KEYCHAIN_PATH}"
 
@@ -47,18 +72,64 @@ jobs:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: ./scripts/release.sh
 
+      - name: Record signed commit
+        id: signed
+        run: printf 'sha=%s\n' "$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
       - name: Upload release artifact
-        uses: actions/upload-artifact@v7
+        id: artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Peek-release
           path: artifacts/*.dmg
+          if-no-files-found: error
 
-      - name: Create GitHub Release
-        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Remove signing material
+        if: always()
         run: |
-          TAG="${GITHUB_REF_NAME}"
-          gh release create "${TAG}" artifacts/*.dmg \
-            --title "Peek ${TAG}" \
+          rm -f "$RUNNER_TEMP/peek-signing.p12"
+          if [ -f "$RUNNER_TEMP/app-signing.keychain-db" ]; then
+            security delete-keychain "$RUNNER_TEMP/app-signing.keychain-db"
+          fi
+
+  publish:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: sign
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Download the signed DMG from this run
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.sign.outputs.artifact-id }}
+          path: artifacts
+
+      - name: Verify the remote tag and create the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SIGNED_SHA: ${{ needs.sign.outputs.signed-sha }}
+        run: |
+          remote="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          if ! refs=$(git ls-remote --exit-code "$remote" "$GITHUB_REF" "${GITHUB_REF}^{}"); then
+            echo "::error::Could not verify the remote release tag."
+            exit 1
+          fi
+          # Annotated tags resolve to the peeled commit. Lightweight tags point directly to it.
+          remote_sha=$(awk -v ref="$GITHUB_REF" '
+            $2 == ref { direct = $1 }
+            $2 == ref "^{}" { peeled = $1 }
+            END { if (direct) print (peeled ? peeled : direct) }
+          ' <<< "$refs")
+          if [[ -z "$remote_sha" || "$remote_sha" != "$SIGNED_SHA" ]]; then
+            echo "::error::The remote release tag does not point to the signed commit."
+            exit 1
+          fi
+          gh release create "$GITHUB_REF_NAME" artifacts/*.dmg \
+            --repo "$GITHUB_REPOSITORY" \
+            --verify-tag \
+            --target "$SIGNED_SHA" \
+            --title "Peek $GITHUB_REF_NAME" \
             --generate-notes
