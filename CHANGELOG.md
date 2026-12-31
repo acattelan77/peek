@@ -17,6 +17,20 @@ file grows past about 300 lines, move the oldest minor versions there.
   commits' authors and messages. `AGENTS.md` and the pull-request template say
   how to comply.
 
+## 1.17.2
+
+### Changed
+
+- PEEK-292: the popover lists meetings in time order. The next meeting keeps its
+  highlighted card but sits in its own place instead of above the list. The list
+  opens with the two meetings before it at the top; scroll up for earlier ones.
+
+### Fixed
+
+- PEEK-292: a meeting in progress stays in the list after the next one takes the
+  highlight, and today's finished occurrence of a recurring meeting no longer
+  disappears when a later occurrence is listed.
+
 ## 1.17.1
 
 ### Removed

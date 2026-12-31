@@ -4,8 +4,8 @@ import EventKit
 import Foundation
 
 /// The popover (Peek 2.0 layout): month title header with ‹ Today › controls, the
-/// compact month grid, the next-meeting card, compact rows grouped by day, and the
-/// icon footer. Choosing a meeting opens its page in place ("You're about to meet").
+/// compact month grid, the agenda in time order with the next meeting as a card, and
+/// the icon footer. Choosing a meeting opens its page in place ("You're about to meet").
 struct MenuBarView: View {
     // Key codes
     private static let kEscapeKeyCode: UInt16 = 53
@@ -26,8 +26,10 @@ struct MenuBarView: View {
     @State private var selectedDay: Date?
     @State private var eventDays: Set<Date> = []
     @State private var dayEvents: [EKEvent] = []
-    /// Everything visible today, so finished meetings can be shown dimmed and counted.
+    /// Everything visible today, so earlier meetings can be listed and counted.
     @State private var todayEvents: [EKEvent] = []
+    /// Counts popover openings: each one brings the agenda back to its opening position.
+    @State private var openingCount = 0
     var closePopover: (() -> Void)?
     var refreshStatusBar: ((EKEvent?) -> Void)? = nil
     private let refreshFeedbackMinDuration: TimeInterval = 0.4
@@ -80,13 +82,13 @@ struct MenuBarView: View {
         return NSLocalizedString("Refresh events", comment: "Help text: Refresh events")
     }
 
-    /// Meetings today that already ended and are not in the upcoming list.
-    private var finishedToday: [EKEvent] {
-        let upcomingIDs = Set(calendarManager.upcomingEvents.compactMap(\.eventIdentifier))
-        let now = Date()
-        return todayEvents
-            .filter { !$0.isAllDay && $0.endDate <= now && !upcomingIDs.contains($0.eventIdentifier ?? "") }
-            .sorted { $0.startDate < $1.startDate }
+    private var agendaTimeline: AgendaTimeline<EKEvent> {
+        AgendaTimeline.make(
+            today: todayEvents,
+            upcoming: calendarManager.upcomingEvents,
+            now: Date(),
+            id: EventPresentation.occurrenceID
+        )
     }
 
     private var page: PopoverPage {
@@ -106,6 +108,7 @@ struct MenuBarView: View {
         .onAppear {
             // The popover always opens on the calendar.
             showingPreferences = false
+            openingCount += 1
             reloadEventDays()
             reloadTodayEvents()
             if let existingMonitor = eventMonitor {
@@ -157,7 +160,7 @@ struct MenuBarView: View {
 
                 if let day = chosenOtherDay {
                     dayAgenda(for: day)
-                } else if calendarManager.upcomingEvents.isEmpty && finishedToday.isEmpty {
+                } else if agendaTimeline.entries.isEmpty {
                     emptyState
                 } else {
                     eventList
@@ -261,38 +264,7 @@ struct MenuBarView: View {
 
     // MARK: - Event list
 
-    private struct DayRow: Identifiable {
-        let event: EKEvent
-        /// Keyboard index in `upcomingEvents`; nil for finished meetings.
-        let index: Int?
-        var id: String { event.eventIdentifier ?? "\(event.startDate.timeIntervalSince1970)-\(event.title ?? "")" }
-    }
-
-    private struct DaySection: Identifiable {
-        let day: Date
-        let rows: [DayRow]
-        var id: Date { day }
-    }
-
-    /// Finished meetings of today and the upcoming events after the next one,
-    /// grouped by day. `index` is the keyboard index in `upcomingEvents`.
-    private var daySections: [DaySection] {
-        var rows: [DayRow] = finishedToday.map { DayRow(event: $0, index: nil) }
-        for (index, event) in calendarManager.upcomingEvents.enumerated() where index > 0 {
-            rows.append(DayRow(event: event, index: index))
-        }
-        let calendar = Calendar.current
-        var order: [Date] = []
-        var grouped: [Date: [DayRow]] = [:]
-        for row in rows {
-            let day = calendar.startOfDay(for: max(row.event.startDate, calendar.startOfDay(for: Date())))
-            if grouped[day] == nil { order.append(day) }
-            grouped[day, default: []].append(row)
-        }
-        return order.sorted().map { DaySection(day: $0, rows: grouped[$0] ?? []) }
-    }
-
-    private func sectionTitle(for day: Date) -> String {
+    static func sectionTitle(for day: Date) -> String {
         let calendar = Calendar.current
         if calendar.isDateInToday(day) {
             return NSLocalizedString("Today", comment: "Popover list section: today")
@@ -300,39 +272,17 @@ struct MenuBarView: View {
         if calendar.isDateInTomorrow(day) {
             return NSLocalizedString("Tomorrow", comment: "Popover list section: tomorrow")
         }
-        return Self.dayAgendaFormatter.string(from: day)
+        return dayAgendaFormatter.string(from: day)
     }
 
     private var eventList: some View {
-        ScrollView(showsIndicators: false) {
-            VStack(alignment: .leading, spacing: PeekMetrics.rowGap) {
-                if let next = calendarManager.upcomingEvents.first {
-                    NextMeetingCard(
-                        event: next,
-                        isSelected: selectedEventIndex == 0,
-                        isMuted: calendarManager.overrideAction(for: next) == .mute,
-                        onOpen: { openDetail(next) }
-                    )
-                    .contextMenu { EventContextMenu(event: next, calendarManager: calendarManager) }
-                }
-
-                ForEach(daySections) { section in
-                    PeekSectionLabel(text: sectionTitle(for: section.day))
-                    ForEach(section.rows) { row in
-                        CompactEventRow(
-                            event: row.event,
-                            isSelected: row.index != nil && row.index == selectedEventIndex,
-                            isMuted: calendarManager.overrideAction(for: row.event) == .mute,
-                            onOpen: { openDetail(row.event) }
-                        )
-                        .contextMenu { EventContextMenu(event: row.event, calendarManager: calendarManager) }
-                    }
-                }
-            }
-            .padding(PeekMetrics.listInsets)
-        }
-        .frame(maxHeight: PeekMetrics.popoverListMaxHeight)
-        .background(PeekColor.canvas)
+        AgendaList(
+            timeline: agendaTimeline,
+            calendarManager: calendarManager,
+            selectedIndex: selectedEventIndex,
+            openingCount: openingCount,
+            onOpen: openDetail
+        )
     }
 
     // MARK: - Month view (PEEK-201)
@@ -340,7 +290,7 @@ struct MenuBarView: View {
     private func dayAgenda(for day: Date) -> some View {
         ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: PeekMetrics.rowGap) {
-                PeekSectionLabel(text: sectionTitle(for: day))
+                PeekSectionLabel(text: Self.sectionTitle(for: day))
 
                 if dayEvents.isEmpty {
                     Text(NSLocalizedString("No events on this day.", comment: "Month view: empty day"))
@@ -648,6 +598,11 @@ enum EventPresentation {
         return durationFormatter.string(from: event.startDate, to: event.endDate)
     }
 
+    /// Every occurrence of a series shares `eventIdentifier`, so the start is part of the ID.
+    static func occurrenceID(_ event: EKEvent) -> String {
+        "\(event.eventIdentifier ?? event.title ?? "")|\(event.startDate.timeIntervalSince1970)"
+    }
+
     static func isFinished(_ event: EKEvent, now: Date = Date()) -> Bool {
         event.endDate <= now
     }
@@ -774,6 +729,107 @@ struct EventJoinButton: View {
             EventPresentation.title(event),
             MeetingProvider.label(for: url)
         )))
+    }
+}
+
+// MARK: - Agenda list
+
+/// Today's earlier meetings and the upcoming events in time order, grouped by day
+/// (PEEK-292). The next meeting is a card in its own place. The list opens with the
+/// two meetings before it at the top; scrolling up shows earlier ones.
+struct AgendaList: View {
+    let timeline: AgendaTimeline<EKEvent>
+    @ObservedObject var calendarManager: CalendarManager
+    /// Keyboard selection, as an index in `upcomingEvents`.
+    var selectedIndex: Int = 0
+    /// A new value scrolls back to the opening position.
+    var openingCount: Int = 0
+    let onOpen: (EKEvent) -> Void
+
+    typealias Entry = AgendaTimeline<EKEvent>.Entry
+
+    private struct DaySection: Identifiable {
+        let day: Date
+        var entries: [Entry]
+        var id: String { "day-\(day.timeIntervalSince1970)" }
+    }
+
+    /// An event that began before today is listed under today.
+    private var sections: [DaySection] {
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: Date())
+        var sections: [DaySection] = []
+        for entry in timeline.entries {
+            let day = max(calendar.startOfDay(for: entry.startDate), today)
+            if sections.last?.day == day {
+                sections[sections.count - 1].entries.append(entry)
+            } else {
+                sections.append(DaySection(day: day, entries: [entry]))
+            }
+        }
+        return sections
+    }
+
+    /// The opening entry, or its day label when it is the first of its day.
+    private func scrollTarget(in sections: [DaySection]) -> String? {
+        sections.first { $0.entries.first?.id == timeline.openingID }?.id ?? timeline.openingID
+    }
+
+    var body: some View {
+        let sections = self.sections
+        let target = scrollTarget(in: sections)
+        ScrollViewReader { proxy in
+            ScrollView(showsIndicators: false) {
+                VStack(alignment: .leading, spacing: PeekMetrics.rowGap) {
+                    ForEach(sections) { section in
+                        PeekSectionLabel(text: MenuBarView.sectionTitle(for: section.day))
+                            .id(section.id)
+                        ForEach(section.entries) { entry in
+                            row(entry)
+                                .contextMenu { EventContextMenu(event: entry.event, calendarManager: calendarManager) }
+                                .id(entry.id)
+                        }
+                    }
+                }
+                .padding(PeekMetrics.listInsets)
+            }
+            .onAppear { scroll(proxy, to: target) }
+            .onChange(of: openingCount) { _ in scroll(proxy, to: target) }
+            // Today's meetings load after the popover opens, and the next meeting
+            // changes as the day goes on.
+            .onChange(of: target) { scroll(proxy, to: $0) }
+        }
+        .frame(maxHeight: PeekMetrics.popoverListMaxHeight)
+        .background(PeekColor.canvas)
+    }
+
+    @ViewBuilder
+    private func row(_ entry: Entry) -> some View {
+        let isSelected = entry.upcomingIndex == selectedIndex
+        let isMuted = calendarManager.overrideAction(for: entry.event) == .mute
+        if entry.isNext {
+            NextMeetingCard(
+                event: entry.event,
+                isSelected: isSelected,
+                isMuted: isMuted,
+                onOpen: { onOpen(entry.event) }
+            )
+        } else {
+            CompactEventRow(
+                event: entry.event,
+                isSelected: isSelected,
+                isMuted: isMuted,
+                onOpen: { onOpen(entry.event) }
+            )
+        }
+    }
+
+    /// Waits for the layout that contains the target.
+    private func scroll(_ proxy: ScrollViewProxy, to target: String?) {
+        guard let target else { return }
+        DispatchQueue.main.async {
+            proxy.scrollTo(target, anchor: .top)
+        }
     }
 }
 

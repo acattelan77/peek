@@ -259,6 +259,15 @@ hardware configurations.
 - [ ] Muting or hiding a demo meeting, then reopening Peek normally: your own
       events and settings are unchanged.
 
+## PEEK-292: agenda in time order (1.17.2)
+
+- [ ] The next meeting is highlighted between the meetings before and after it,
+      under its own day.
+- [ ] With three or more earlier meetings today, the popover opens with the last
+      two and the next one in view; scrolling up shows the others. Closing and
+      opening it again returns to that position.
+- [ ] A meeting in progress stays in its place with the NOW badge.
+
 ## PEEK-AUD-07: release validation (needs hardware and a clean account)
 
 Run on a signed candidate (TestFlight or notarized DMG), ideally on a fresh macOS
