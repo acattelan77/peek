@@ -22,7 +22,7 @@ month and today's priorities. Relaunch to reset the times; quit and open Peek
 normally to leave. It cannot cover Calendar or Contacts permissions, Contacts
 matching, `--export` and real screen sharing: use real or test events there.
 
-Pending since: 1.6.0 to 1.16.8 (2026-11-23 to 2026-12-05). The owner has not
+Pending since: 1.6.0 to 1.17.0 (2026-11-23 to 2026-12-18). The owner has not
 recorded any check as passed yet; the ticked PEEK-282 boxes are the
 contributor's own checks.
 
