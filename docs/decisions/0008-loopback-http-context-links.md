@@ -1,6 +1,7 @@
 # ADR 0008: Loopback HTTP links in the context file
 
 - Status: Accepted
+- Day display superseded by [ADR 0009](0009-remove-day-priorities.md).
 - Date: 2026-12-18
 - Roadmap: PEEK-290
 - Amends: ADR 0004 ("Links")

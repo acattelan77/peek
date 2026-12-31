@@ -25,7 +25,6 @@ struct DiagnosticsReport {
         var worldClockCount: Int
         var contextFolderChosen: Bool
         var contactsMatching: Bool
-        var showDayPriorities: Bool
         var briefsEnabled: Bool
         var briefEngine: String
     }
@@ -91,7 +90,6 @@ struct DiagnosticsReport {
                 "worldClockCount": settings.worldClockCount,
                 "contextFolderChosen": settings.contextFolderChosen,
                 "contactsMatching": settings.contactsMatching,
-                "showDayPriorities": settings.showDayPriorities,
                 "briefsEnabled": settings.briefsEnabled,
                 "briefEngine": settings.briefEngine
             ],
@@ -152,7 +150,6 @@ extension DiagnosticsReport.Settings {
             worldClockCount: manager.worldClockZones.count,
             contextFolderChosen: manager.contextFolderName != nil,
             contactsMatching: manager.meetingContextUsesContacts,
-            showDayPriorities: manager.showDayPriorities,
             briefsEnabled: briefService.isEnabled,
             briefEngine: String(describing: briefService.engineChoice)
         )

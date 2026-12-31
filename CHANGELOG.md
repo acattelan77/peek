@@ -17,6 +17,13 @@ file grows past about 300 lines, move the oldest minor versions there.
   commits' authors and messages. `AGENTS.md` and the pull-request template say
   how to comply.
 
+## 1.17.1
+
+### Removed
+
+- PEEK-291: Today’s Priorities and its settings switch. Peek ignores the optional
+  `day` field in existing context files (ADR 0009).
+
 ## 1.17.0 - 2026-12-18
 
 ### Changed

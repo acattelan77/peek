@@ -19,5 +19,7 @@ into PEEK-AUD-07.
   Reduce Motion pulse, notification scheduling feedback and retry, fail-closed
   release verification, documentation, bounded HUD history.
 
-**Dropped:** PEEK-105 settings import/export feedback (the feature was removed
-in 1.3.6).
+**Dropped**
+
+* **PEEK-105:** settings import/export feedback (removed in 1.3.6).
+* **PEEK-261:** Today’s Priorities (superseded by PEEK-291, ADR 0009).

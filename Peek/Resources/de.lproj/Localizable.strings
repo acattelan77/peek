@@ -93,7 +93,6 @@
 "Disabled" = "Aus";
 "Dismiss" = "Schließen";
 "Done" = "Fertig";
-"Done: %@" = "Erledigt: %@";
 "Esc to dismiss" = "Esc zum Schließen";
 "Event filters" = "Terminfilter";
 "Event title" = "Termintitel";
@@ -188,7 +187,7 @@
 "Read-only · stays local" = "Nur Lesen · bleibt lokal";
 "Reading %@ in “%@”." = "%@ wird in „%@“ gelesen.";
 "Reading context for %d events." = "Kontext für %d Termine verfügbar.";
-"Reading context for %d events. Last generated %@, more than 36 hours ago, so day priorities are hidden." = "Kontext für %d Termine. Zuletzt erstellt: %@, vor mehr als 36 Stunden, daher sind die Tagesprioritäten ausgeblendet.";
+"Reading context for %d events. Last generated %@, more than 36 hours ago." = "Kontext für %d Termine. Zuletzt erstellt: %@, vor mehr als 36 Stunden.";
 "Reading context for %d events. Last generated %@." = "Kontext für %d Termine. Zuletzt erstellt: %@.";
 "Red menu bar and a card at the top" = "Rote Menüleiste und Karte oben";
 "Refresh events" = "Termine aktualisieren";
@@ -217,7 +216,6 @@
 "Shortcut to join the next one" = "Kurzbefehl für das nächste Meeting";
 "Show" = "Anzeigen";
 "Show Event" = "Termin einblenden";
-"Show day priorities" = "Tagesprioritäten anzeigen";
 "Show in the menu bar" = "In der Menüleiste anzeigen";
 "Show meeting" = "Meeting anzeigen";
 "Show month calendar" = "Monatskalender anzeigen";
@@ -251,8 +249,6 @@
 "Time zones" = "Zeitzonen";
 "Today" = "Heute";
 "Today only" = "Nur heute";
-"Today's priorities" = "Prioritäten für heute";
-"Today's priorities and links from the context file, above the next meeting." = "Die heutigen Prioritäten und Links aus der Kontextdatei, über dem nächsten Termin.";
 "Tomorrow" = "Morgen";
 "Too many requests right now. Peek will try again later." = "Gerade zu viele Anfragen. Peek versucht es später erneut.";
 "Try again" = "Erneut versuchen";
@@ -302,7 +298,7 @@
 /* PEEK-274: discreet mode */
 "Screen sharing" = "Bildschirmfreigabe";
 "Discreet mode" = "Diskreter Modus";
-"Shows only times and titles: no brief, priorities, people or notes. Also in the popover footer." = "Zeigt nur Zeiten und Titel: kein Briefing, keine Prioritäten, Personen oder Notizen. Auch in der Fußleiste des Popovers.";
+"Shows only times and titles: no brief, people or notes. Also in the popover footer." = "Zeigt nur Zeiten und Titel: kein Briefing, keine Personen oder Notizen. Auch in der Fußleiste des Popovers.";
 "Turn on when mirroring a display" = "Bei Bildschirmspiegelung einschalten";
 "A projector, TV or AirPlay set to mirror. macOS doesn't tell apps when Zoom, Meet or Teams share your screen: use the shortcut." = "Ein Projektor, Fernseher oder AirPlay im Spiegelmodus. macOS teilt Apps nicht mit, wenn Zoom, Meet oder Teams den Bildschirm freigeben: Nutze das Tastenkürzel.";
 "Shortcut for discreet mode" = "Tastenkürzel für den diskreten Modus";
