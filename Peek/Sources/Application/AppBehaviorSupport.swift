@@ -94,6 +94,19 @@ enum NotificationSchedulingFeedback {
     }
 }
 
+/// Rescheduling replaces every reminder with the events Peek knows. Before a
+/// successful refresh that list is empty, so replacing would cancel reminders
+/// for meetings that still exist.
+enum ReminderReschedulePolicy {
+    static func keepsScheduledReminders(
+        refreshState: CalendarManager.RefreshState,
+        timing: NotificationTiming
+    ) -> Bool {
+        // Turning reminders off always removes them, whatever the calendar says.
+        refreshState != .ready && timing != .none
+    }
+}
+
 struct StartingNowHUDPresentationHistory {
     private static let minimumRetention: TimeInterval = 60
     private static let maximumEntries = 256

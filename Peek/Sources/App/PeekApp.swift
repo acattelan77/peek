@@ -82,9 +82,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private var notificationRetryWorkItem: DispatchWorkItem?
     private var lastScheduledEventSignature: [String] = []
     private let systemTimeObserver: any SystemTimeObserving = SystemTimeObserver()
-    /// Set by a wake or a clock change: the next refresh reschedules every
-    /// notification even if the events did not change (PEEK-271).
-    private var forceNotificationRescheduleOnRefresh = false
+    /// Set by a wake or a clock change (PEEK-271), or when a reschedule had to
+    /// wait for the calendar: the next successful refresh reschedules every
+    /// notification even if the events did not change.
+    private var pendingRescheduleReason: DiagnosticRescheduleReason?
     private var onboardingWindow: NSWindow?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -249,8 +250,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             }
             .store(in: &cancellables)
 
-        // Observe notification settings changes
+        // Observe notification settings changes. A publisher fires before the
+        // property holds its new value and rescheduling reads the property, so
+        // both sinks run on the next main-queue pass.
         calendarManager.$notificationsEnabled
+            .receive(on: DispatchQueue.main)
             .sink { [weak self] isEnabled in
                 guard let self = self else { return }
                 if isEnabled {
@@ -280,6 +284,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             .store(in: &cancellables)
 
         calendarManager.$notificationTiming
+            .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
                 self?.maybeRescheduleNotifications(force: true)
             }
@@ -476,7 +481,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     /// card and start alert. A snooze that ran out during sleep fires now.
     private func handleSystemTimeChanges(_ changes: Set<SystemTimeChange>) {
         guard !changes.isEmpty else { return }
-        forceNotificationRescheduleOnRefresh = true
+        pendingRescheduleReason = .systemTime
         hudController.tick()
         guard calendarManager.hasCalendarAccess else { return }
         scheduleRefresh(debounce: 0.1)
@@ -802,6 +807,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
                 self.updatePulsingState(urgency: content.urgency)
                 self.adjustTimerForUrgency(content.urgency)
+            } else if self.calendarManager.refreshState == .failed {
+                content = StatusBarContentBuilder.refreshFailed()
+                self.stopPulsing()
+                self.adjustTimerForUrgency(.normal)
             } else {
                 content = StatusBarContent(
                     title: event != nil && onlyMeetings
@@ -818,9 +827,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
             self.applyStatusBarContent(button: button, content: content)
             self.hudController.tick(now: now)
-            let force = self.forceNotificationRescheduleOnRefresh && self.calendarManager.notificationsEnabled
-            self.forceNotificationRescheduleOnRefresh = false
-            self.maybeRescheduleNotifications(force: force, reason: force ? .systemTime : .forced)
+            // Without a successful refresh there are no events to compare, so
+            // the scheduled reminders stay as they are.
+            guard self.calendarManager.refreshState == .ready else { return }
+            let pendingReason = self.calendarManager.notificationsEnabled ? self.pendingRescheduleReason : nil
+            self.pendingRescheduleReason = nil
+            self.maybeRescheduleNotifications(force: pendingReason != nil, reason: pendingReason ?? .forced)
         }
     }
 
@@ -983,6 +995,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             notificationManager.clearAllPendingNotifications()
             return
         }
+        guard !deferRescheduleIfNeeded(reason: reason) else { return }
 
         notificationRetryWorkItem?.cancel()
         notificationRetryWorkItem = nil
@@ -992,6 +1005,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         // running pass plus one follow-up that reads the latest events.
         notificationScheduleQueue.submit { [weak self] done in
             guard let self, self.calendarManager.notificationsEnabled else {
+                done()
+                return
+            }
+            // The calendar may have failed while this pass was waiting.
+            guard !self.deferRescheduleIfNeeded(reason: reason) else {
                 done()
                 return
             }
@@ -1010,6 +1028,17 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 done()
             }
         }
+    }
+
+    /// Keeps the scheduled reminders while the event list is not known, and
+    /// notes that the next successful refresh must reschedule them.
+    private func deferRescheduleIfNeeded(reason: DiagnosticRescheduleReason) -> Bool {
+        guard ReminderReschedulePolicy.keepsScheduledReminders(
+            refreshState: calendarManager.refreshState,
+            timing: calendarManager.notificationTiming
+        ) else { return false }
+        pendingRescheduleReason = pendingRescheduleReason ?? reason
+        return true
     }
 
     private func handleNotificationSchedulingResult(_ result: NotificationSchedulingResult) {

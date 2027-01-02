@@ -36,3 +36,7 @@ Known limits:
 * If every calendar the user selected is gone while others remain, Peek also
   shows the empty agenda. The owner chose to cover only the empty list.
 * An account that really has no calendars sees the retry message.
+
+From 1.17.7 the menu bar names the failure too, and scheduled reminders are
+replaced only after a successful refresh. A kept reminder can be out of date if
+its meeting changed while the calendar could not be read.

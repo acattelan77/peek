@@ -159,6 +159,23 @@ final class CalendarManagerIntegrationTests: XCTestCase {
         wait(for: [recovered], timeout: 1)
     }
 
+    func testRemindersAreKeptUntilTheCalendarIsReadAgain() {
+        for state in [CalendarManager.RefreshState.waiting, .loading, .failed] {
+            XCTAssertTrue(ReminderReschedulePolicy.keepsScheduledReminders(refreshState: state, timing: .fifteenMinutes))
+            XCTAssertFalse(ReminderReschedulePolicy.keepsScheduledReminders(refreshState: state, timing: .none))
+        }
+        XCTAssertFalse(ReminderReschedulePolicy.keepsScheduledReminders(refreshState: .ready, timing: .fifteenMinutes))
+    }
+
+    func testMenuBarDoesNotClaimAnEmptyAgendaAfterAFailedRefresh() {
+        let content = StatusBarContentBuilder.refreshFailed()
+
+        XCTAssertNotEqual(content.title, NSLocalizedString("No upcoming events", comment: ""))
+        XCTAssertFalse(content.title.isEmpty)
+        XCTAssertEqual(content.urgency, .normal)
+        XCTAssertEqual(content.phase, .calm)
+    }
+
     func testTurningOffEveryCalendarIsAnEmptyAgendaNotAFailure() {
         let calendar = eventStore.addCalendar(title: "Work")
         calendarManager.loadEnabledCalendars()

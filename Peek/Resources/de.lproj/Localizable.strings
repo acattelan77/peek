@@ -309,6 +309,7 @@
 
 /* Calendar refresh recovery */
 "Couldn’t refresh your calendar" = "Kalender konnte nicht aktualisiert werden";
+"Calendar unavailable" = "Kalender nicht verfügbar";
 "Try refreshing again, or open Calendar to check your events." = "Versuche es erneut oder prüfe deine Termine in der Kalender-App.";
 
 "Claude is unavailable in demo mode." = "Claude ist im Demomodus nicht verfügbar.";

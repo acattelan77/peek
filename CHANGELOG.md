@@ -17,6 +17,17 @@ file grows past about 300 lines, move the oldest minor versions there.
   commits' authors and messages. `AGENTS.md` and the pull-request template say
   how to comply.
 
+## 1.17.7
+
+### Fixed
+
+- When Peek cannot read the calendar, the menu bar says "Calendar unavailable"
+  instead of "No upcoming events".
+- Reminders already scheduled stay in place while the calendar cannot be read.
+  Peek updates them at the next successful refresh.
+- Turning reminders off or changing their timing applies at once. Peek could
+  reschedule them with the previous setting.
+
 ## 1.17.6
 
 ### Fixed

@@ -47,7 +47,8 @@ first TestFlight round. See "Release path" below.
   release evidence. See [the workstream](workstreams/audit-governance.md).
 * **PEEK-AUD-12 — Active:** fixes from the independent review of pull requests
   20 to 23. See [the workstream](workstreams/review-fixes.md) and, for the
-  calendar retry, [its own](workstreams/calendar-retry.md).
+  calendar retry and its alerts, [calendar-retry](workstreams/calendar-retry.md)
+  and [calendar-error-alerts](workstreams/calendar-error-alerts.md).
 
 ## Release path
 

@@ -116,6 +116,9 @@ contributor's own checks.
       Settings, if macOS then lists no calendars at all, the popover shows the
       error with "Try again", and the agenda returns after turning one back on
       (1.17.6).
+- [ ] During that error the menu bar says "Calendar unavailable", and a reminder
+      scheduled before it still arrives. Turning reminders off still stops them
+      (1.17.7).
 - [ ] Confirm failed refresh displays its retry action and never shows the
       success check mark. If the live store cannot be made to fail safely, use
       the fake-store integration test as evidence for that branch.

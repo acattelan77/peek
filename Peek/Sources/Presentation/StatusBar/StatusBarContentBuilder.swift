@@ -37,6 +37,15 @@ struct StatusBarContent: Equatable {
 enum StatusBarContentBuilder {
     static let maxTitleLength = 24
 
+    /// The calendar could not be read: say so instead of "No upcoming events".
+    static func refreshFailed() -> StatusBarContent {
+        StatusBarContent(
+            title: NSLocalizedString("Calendar unavailable", comment: "Status bar title when the calendar refresh failed"),
+            tooltip: NSLocalizedString("Couldn’t refresh your calendar", comment: "Failed calendar refresh title"),
+            urgency: .normal
+        )
+    }
+
     /// Content for the next event: calm, soon or now.
     ///
     /// - Parameter joinProvider: the provider label ("Zoom") when the event
