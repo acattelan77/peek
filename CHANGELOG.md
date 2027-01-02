@@ -17,6 +17,13 @@ file grows past about 300 lines, move the oldest minor versions there.
   commits' authors and messages. `AGENTS.md` and the pull-request template say
   how to comply.
 
+## 1.17.5
+
+### Fixed
+
+- Demo mode no longer opens the Calendar app from the meeting page or an
+  event's context menu.
+
 ## 1.17.4
 
 ### Fixed

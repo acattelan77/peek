@@ -352,3 +352,20 @@ enum StartAlertPolicy {
         presentation == .fullScreen ? 60 : 300
     }
 }
+
+/// The only way Peek opens the Calendar app. Demo mode never does (ADR 0011).
+enum CalendarAppOpener {
+    static let calendarURL = URL(fileURLWithPath: "/System/Applications/Calendar.app")
+
+    @discardableResult
+    static func open(
+        usesDemoData: Bool = AppEnvironment.usesDemoData,
+        launch: (URL) -> Void = { url in
+            NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration())
+        }
+    ) -> Bool {
+        guard !usesDemoData else { return false }
+        launch(calendarURL)
+        return true
+    }
+}

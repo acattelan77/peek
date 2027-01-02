@@ -57,7 +57,8 @@ outcome. Last tested restore: pending.
 - [Repository review](../.github/workflows/repository-review.yml) checks merged
   commits for an associated PR and missing high-risk approval records. A Monday
   run checks the current `main` CI results and core rules. Both jobs use
-  read-only access. A missing record fails the monitoring job. A recorded
+  read-only access. GitHub hides the automatic branch deletion setting from
+  that access, so the job prints a notice and the maintainer checks it by hand. A missing record fails the monitoring job. A recorded
   approval is still verified against the owner's chat message by the reviewer.
 - Dependabot refreshes GitHub Actions references. The maintainer checks failed
   and missing monitoring runs, direct pushes, bypass changes, stale findings,

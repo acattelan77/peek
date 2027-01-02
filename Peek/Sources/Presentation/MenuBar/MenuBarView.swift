@@ -588,9 +588,7 @@ struct MenuBarView: View {
     }
 
     private func openCalendarApp() {
-        guard !calendarManager.usesDemoData else { return }
-        let calendarURL = URL(fileURLWithPath: "/System/Applications/Calendar.app")
-        NSWorkspace.shared.openApplication(at: calendarURL, configuration: NSWorkspace.OpenConfiguration())
+        CalendarAppOpener.open()
     }
 
     private func openCalendarPrivacySettings() {
@@ -1515,9 +1513,9 @@ struct MeetingPage: View {
                 .lineLimit(1)
             Spacer(minLength: PeekSpacing.sm)
             Button(NSLocalizedString("Open in Calendar", comment: "Context menu: open in calendar")) {
-                let calendarURL = URL(fileURLWithPath: "/System/Applications/Calendar.app")
-                NSWorkspace.shared.openApplication(at: calendarURL, configuration: NSWorkspace.OpenConfiguration())
+                CalendarAppOpener.open()
             }
+            .disabled(AppEnvironment.usesDemoData)
             .buttonStyle(.plain)
             .font(PeekFont.caption)
             .foregroundColor(PeekColor.accentText)
@@ -1557,9 +1555,9 @@ struct EventContextMenu: View {
         }
 
         Button(NSLocalizedString("Open in Calendar", comment: "Context menu: open in calendar")) {
-            let calendarURL = URL(fileURLWithPath: "/System/Applications/Calendar.app")
-            NSWorkspace.shared.openApplication(at: calendarURL, configuration: NSWorkspace.OpenConfiguration())
+            CalendarAppOpener.open()
         }
+        .disabled(AppEnvironment.usesDemoData)
 
         if let location = event.location, !location.isEmpty {
             Button(NSLocalizedString("Copy Location", comment: "Context menu: copy location")) {
