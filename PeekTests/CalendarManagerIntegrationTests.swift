@@ -139,6 +139,42 @@ final class CalendarManagerIntegrationTests: XCTestCase {
         wait(for: [recovered], timeout: 1)
     }
 
+    func testNoCalendarsWithAccessIsAFailedRefreshUntilOneAppears() {
+        calendarManager.hasCalendarAccess = true
+
+        let failed = expectation(description: "empty calendar list")
+        calendarManager.fetchNextEvent { event in
+            XCTAssertNil(event)
+            XCTAssertEqual(self.calendarManager.refreshState, .failed)
+            failed.fulfill()
+        }
+        wait(for: [failed], timeout: 1)
+
+        eventStore.addCalendar(title: "Work")
+        let recovered = expectation(description: "calendar list is back")
+        calendarManager.fetchNextEvent { _ in
+            XCTAssertEqual(self.calendarManager.refreshState, .ready)
+            recovered.fulfill()
+        }
+        wait(for: [recovered], timeout: 1)
+    }
+
+    func testTurningOffEveryCalendarIsAnEmptyAgendaNotAFailure() {
+        let calendar = eventStore.addCalendar(title: "Work")
+        calendarManager.loadEnabledCalendars()
+        calendarManager.enabledCalendarIDs = [calendar.calendarIdentifier]
+        calendarManager.toggleCalendar(calendar.calendarIdentifier)
+        calendarManager.hasCalendarAccess = true
+
+        let done = expectation(description: "no calendar selected")
+        calendarManager.fetchNextEvent { event in
+            XCTAssertNil(event)
+            XCTAssertEqual(self.calendarManager.refreshState, .ready)
+            done.fulfill()
+        }
+        wait(for: [done], timeout: 1)
+    }
+
     func testFetchNextEventReturnsNextEventFromFakeStore() {
         let calendar = eventStore.addCalendar(title: "Work")
         let now = Date()

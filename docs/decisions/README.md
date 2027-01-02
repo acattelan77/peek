@@ -16,7 +16,7 @@ Clarifications that do not change the decision are added as dated amendments.
 | [0007](0007-demo-mode.md) | Demo mode with fictional data, outside distribution builds | Superseded by ADR 0011 |
 | [0008](0008-loopback-http-context-links.md) | Loopback HTTP context links | Accepted |
 | [0009](0009-remove-day-priorities.md) | Remove Today’s Priorities | Accepted |
-| [0010](0010-calendar-refresh-state.md) | Distinguish calendar refresh failure from an empty agenda | Accepted |
+| [0010](0010-calendar-refresh-state.md) | Distinguish calendar refresh failure from an empty agenda | Accepted, amended 2027-01-02 |
 | [0011](0011-isolated-demo-verification.md) | Isolate demo verification from live services | Accepted |
 
 New records take the next number and start from this outline: title, status,

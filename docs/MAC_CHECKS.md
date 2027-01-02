@@ -112,6 +112,10 @@ contributor's own checks.
 
 - [ ] In a clean macOS account, check initial refresh, an empty authorized
       calendar, permission denial, and recovery after granting Full Access.
+- [ ] With access granted and every calendar account turned off in System
+      Settings, if macOS then lists no calendars at all, the popover shows the
+      error with "Try again", and the agenda returns after turning one back on
+      (1.17.6).
 - [ ] Confirm failed refresh displays its retry action and never shows the
       success check mark. If the live store cannot be made to fail safely, use
       the fake-store integration test as evidence for that branch.
