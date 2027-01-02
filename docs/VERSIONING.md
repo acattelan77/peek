@@ -16,6 +16,13 @@ The single source of truth is `Configuration/Version.xcconfig`.
 
 Every marketing-version bump also increments the build number. Run one bump for the whole logical change set, not once per commit.
 
+## Parallel pull requests
+
+Parallel pull requests bump from the same base. After another one merges, bring
+your branch up to date with `main`, take `main`'s values in
+`Configuration/Version.xcconfig`, rerun the bump with the same level, and move
+your `CHANGELOG.md` entry under the new version.
+
 ## Commands
 
 ```bash

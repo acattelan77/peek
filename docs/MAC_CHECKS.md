@@ -256,6 +256,8 @@ hardware configurations.
       heads-up and start alerts without requesting notification authorization.
 - [ ] In demo Preferences, verify the brief engine is on-device, Contacts and
       context controls are disabled, and launch at login is absent.
+- [ ] In demo mode, "Open in Calendar" is disabled on the meeting page and in
+      an event's context menu (1.17.5).
 - [ ] Verify demo links stay in Peek. Quit and reopen normally and confirm the
       original app settings, context folder, and credentials are available.
 - [ ] Capture the fictional-state accessibility and visual matrix using the

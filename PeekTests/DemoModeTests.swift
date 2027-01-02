@@ -183,6 +183,16 @@ final class DemoModeTests: XCTestCase {
         }
     }
 
+    func testDemoNeverOpensTheCalendarApp() {
+        var opened: [URL] = []
+
+        XCTAssertFalse(CalendarAppOpener.open(usesDemoData: true) { opened.append($0) })
+        XCTAssertTrue(opened.isEmpty)
+
+        XCTAssertTrue(CalendarAppOpener.open(usesDemoData: false) { opened.append($0) })
+        XCTAssertEqual(opened, [CalendarAppOpener.calendarURL])
+    }
+
     func testDemoCalendarIgnoresSavedContactsPreference() {
         let (defaults, name) = TestDefaults.make("demo-contacts")
         defer { TestDefaults.remove(name) }

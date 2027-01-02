@@ -102,11 +102,15 @@ def check_weekly(sha):
     for check in sorted(REQUIRED_CHECKS - successful):
         findings.append(f"The checked main commit has no successful {check} result.")
 
-    settings = repository_api("")
-    if settings.get("allow_squash_merge") or settings.get("allow_rebase_merge"):
-        findings.append("Repository merge settings are not merge-commit only.")
-    if not settings.get("delete_branch_on_merge"):
-        findings.append("Automatic deletion of merged branches is disabled or could not be verified.")
+    # GitHub hides the repository's merge settings from read-only tokens, so
+    # read the merge methods from the ruleset, which this job can see.
+    if pr_rule.get("allowed_merge_methods") != ["merge"]:
+        findings.append("The main ruleset does not limit merges to merge commits.")
+    delete_branches = repository_api("").get("delete_branch_on_merge")
+    if delete_branches is None:
+        print("::notice::Automatic branch deletion is not visible to this read-only job. Check it in the repository settings.")
+    elif not delete_branches:
+        findings.append("Automatic deletion of merged branches is disabled.")
     print(f"Inspected active main rules, merge settings and CI checks for {sha[:12]}.")
     return findings
 
