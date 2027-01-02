@@ -17,6 +17,15 @@ file grows past about 300 lines, move the oldest minor versions there.
   commits' authors and messages. `AGENTS.md` and the pull-request template say
   how to comply.
 
+## 1.17.6
+
+### Fixed
+
+- The calendar error with its "Try again" button now appears when Peek has
+  access but macOS returns no calendars. Since 1.17.3 it could not appear,
+  because macOS reports no error when a calendar read fails. If macOS returns
+  the calendars but not their events, Peek still shows an empty agenda.
+
 ## 1.17.5
 
 ### Fixed
@@ -35,7 +44,8 @@ file grows past about 300 lines, move the oldest minor versions there.
 
 ### Fixed
 
-- A failed calendar refresh shows a retry action instead of an empty agenda.
+- A failed calendar refresh shows a retry action instead of an empty agenda
+  (it could not appear in practice until 1.17.6).
 - The popover footer buttons have larger pointer targets.
 
 ## 1.17.2

@@ -68,7 +68,7 @@ enum DiagnosticEvent: Equatable {
     case appLaunched(version: String, build: String, system: String)
     case calendarAccess(granted: Bool, errorCode: Int?)
     case calendarRefreshed(durationMs: Int, eventCount: Int, calendarCount: Int)
-    case calendarRefreshFailed(errorCode: Int)
+    case calendarRefreshFailed(errorCode: Int?)
     case notificationPermission(granted: Bool, errorCode: Int?)
     case notificationsRescheduled(reason: DiagnosticRescheduleReason, eventCount: Int)
     case notificationsRequested(requestCount: Int)

@@ -1,6 +1,6 @@
 # ADR 0010: Distinguish calendar refresh failure from an empty agenda
 
-- Status: Accepted
+- Status: Accepted, amended 2027-01-02
 - Date: 2026-12-29
 - Roadmap: PEEK-AUD-09
 
@@ -22,3 +22,17 @@ The failure state carries no calendar content or raw error details.
 The UI stays informative during startup and recovery. Calendar export retains its
 independent schema and failure behavior. An integration test covers the failure
 and successful empty retry with a fictional event store.
+
+## Amendment, 2027-01-02 (1.17.6)
+
+`EKEventStore.events(matching:)` has no error result, so the live store never
+reached the failed state. The fake store in the tests did. With access granted,
+an empty calendar list now counts as a failed refresh.
+
+Known limits:
+
+* If EventKit returns the calendars but not their events, Peek cannot tell that
+  from an empty agenda and shows the empty agenda.
+* If every calendar the user selected is gone while others remain, Peek also
+  shows the empty agenda. The owner chose to cover only the empty list.
+* An account that really has no calendars sees the retry message.

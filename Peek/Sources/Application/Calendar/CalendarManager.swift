@@ -396,6 +396,12 @@ class CalendarManager: ObservableObject {
             let refreshStarted = Date()
             // Get calendars based on user's enabled selections
             let allCalendars = self.eventStore.calendars(for: .event)
+            // EventKit reports no error when it cannot read the calendars. With
+            // access granted, an empty calendar list is the sign Peek can see.
+            guard !allCalendars.isEmpty else {
+                self.finishFailedRefresh(errorCode: nil, completion: completion)
+                return
+            }
             let calendars: [EKCalendar]
 
             if enabledCalendarIDs.isEmpty {
@@ -458,23 +464,7 @@ class CalendarManager: ObservableObject {
                     badgeOnlyCalendarIDs: badgeOnlyCalendarIDs
                 )
             } catch {
-                Diagnostics.record(
-                    .calendarRefreshFailed(errorCode: (error as NSError).code),
-                    throttleKey: "calendar.refreshFailed",
-                    minInterval: 300
-                )
-                DispatchQueue.main.async {
-                    guard self.hasCalendarAccess else {
-                        completion(nil)
-                        return
-                    }
-                    self.nextEvent = nil
-                    self.upcomingEvents = []
-                    self.allUpcomingEvents = []
-                    self.activeEvents = []
-                    if self.refreshState != .failed { self.refreshState = .failed }
-                    completion(nil)
-                }
+                self.finishFailedRefresh(errorCode: (error as NSError).code, completion: completion)
                 return
             }
 
@@ -515,6 +505,28 @@ class CalendarManager: ObservableObject {
                 if self.refreshState != .ready { self.refreshState = .ready }
                 completion(result.nextEvent)
             }
+        }
+    }
+
+    /// Publishes a failed refresh. `errorCode` is nil when the calendar list
+    /// came back empty, because EventKit gives no error for it.
+    private func finishFailedRefresh(errorCode: Int?, completion: @escaping (EKEvent?) -> Void) {
+        Diagnostics.record(
+            .calendarRefreshFailed(errorCode: errorCode),
+            throttleKey: "calendar.refreshFailed",
+            minInterval: 300
+        )
+        DispatchQueue.main.async {
+            guard self.hasCalendarAccess else {
+                completion(nil)
+                return
+            }
+            self.nextEvent = nil
+            self.upcomingEvents = []
+            self.allUpcomingEvents = []
+            self.activeEvents = []
+            if self.refreshState != .failed { self.refreshState = .failed }
+            completion(nil)
         }
     }
 

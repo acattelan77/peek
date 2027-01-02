@@ -46,7 +46,8 @@ first TestFlight round. See "Release path" below.
 * **PEEK-AUD-11 — Active:** product and control records, repository review, and
   release evidence. See [the workstream](workstreams/audit-governance.md).
 * **PEEK-AUD-12 — Active:** fixes from the independent review of pull requests
-  20 to 23. See [the workstream](workstreams/review-fixes.md).
+  20 to 23. See [the workstream](workstreams/review-fixes.md) and, for the
+  calendar retry, [its own](workstreams/calendar-retry.md).
 
 ## Release path
 
